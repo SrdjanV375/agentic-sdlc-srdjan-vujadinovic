@@ -1,9 +1,12 @@
 """Command service for booking operations."""
 
+import logging
 import sqlite3
 from datetime import date
 
 from cqrs_booking.availability import ReadRegistry
+
+_logger = logging.getLogger("cqrs_booking.booking")
 
 
 class ValidationError(Exception):
@@ -151,6 +154,11 @@ class CommandService:
             # Check overlap
             if self.write_registry.check_overlap(room_name, arrival, departure):
                 self.connection.execute("ROLLBACK")
+                # Log overlap failure (exclude dates, client_id, other sensitive data)
+                _logger.error(
+                    "booking failure: room=%s, error=overlap",
+                    room_name,
+                )
                 return {
                     "success": False,
                     "error": "Room not available for the selected dates.",
