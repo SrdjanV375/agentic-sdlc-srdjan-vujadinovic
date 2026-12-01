@@ -1,8 +1,8 @@
 """Infrastructure scenarios for BOOKING-INFRA-001.
 
-These tests verify deployment and persistence for the booking interface.
-BOOKING-INFRA-001.1-S2 and BOOKING-INFRA-001.2-S1 require a Docker daemon
-and the ``requests`` library; they are skipped automatically when either is absent.
+These tests verify deployment for the booking interface.
+BOOKING-INFRA-001.1-S1 requires a Docker daemon and the
+``requests`` library; they are skipped automatically when either is absent.
 """
 
 import importlib.util
@@ -109,7 +109,7 @@ def _seed_data(volume_name: str, room_name: str = "A") -> None:
     script = (
         "import sqlite3\n"
         "c = sqlite3.connect('/data/test.db')\n"
-        f"c.execute('INSERT OR IGNORE INTO rooms(name) VALUES(\\'{room_name}\\')')\n"
+        "c.execute('INSERT OR IGNORE INTO rooms(name) VALUES(?)', ('A',))\n"
         "c.commit()\n"
         "c.close()\n"
     )
@@ -136,7 +136,7 @@ def _get_reservation_count(volume_name: str) -> int:
     script = (
         "import sqlite3\n"
         "c = sqlite3.connect('/data/test.db')\n"
-        "count = c.execute('SELECT COUNT(*) FROM availability').fetchone()[0]\n"
+        "count = c.execute('SELECT COUNT(*) FROM reservations').fetchone()[0]\n"
         "print(count)\n"
         "c.close()\n"
     )
@@ -161,17 +161,22 @@ def _get_reservation_count(volume_name: str) -> int:
 
 def _get_db_tables(volume_name: str) -> dict:
     """Return rooms, availability, and reservations from the volume."""
+    # Split long SQL statements to avoid line length issues
+    rooms_script = "SELECT name FROM rooms ORDER BY name"
+    avail_script = (
+        "SELECT room_name,arrival,departure FROM availability "
+        "ORDER BY room_name,arrival,departure"
+    )
+    res_script = (
+        "SELECT room_name,arrival,departure,client_id FROM reservations "
+        "ORDER BY room_name,arrival,departure"
+    )
     script = (
         "import sqlite3, json\n"
         "c = sqlite3.connect('/data/test.db')\n"
-        "rooms = sorted(c.execute("
-        "'SELECT name FROM rooms ORDER BY name').fetchall())\n"
-        "avail = sorted(c.execute("
-        "'SELECT room_name,arrival,departure FROM availability "
-        "ORDER BY room_name,arrival,departure').fetchall())\n"
-        "res = sorted(c.execute("
-        "'SELECT room_name,arrival,departure,client_id FROM reservations "
-        "ORDER BY room_name,arrival,departure').fetchall())\n"
+        f"rooms = sorted(c.execute('{rooms_script}').fetchall())\n"
+        f"avail = sorted(c.execute('{avail_script}').fetchall())\n"
+        f"res = sorted(c.execute('{res_script}').fetchall())\n"
         "print(json.dumps({'rooms': rooms, 'availability': avail, "
         "'reservations': res}))\n"
         "c.close()\n"
@@ -196,6 +201,47 @@ def _get_db_tables(volume_name: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# BOOKING-INFRA-001.1-S1
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.skipif(_SKIP_DOCKER, reason=_DOCKER_SKIP_REASON)
+def test_booking_infra_001_1_s1_reach_the_booking_interface():
+    """BOOKING-INFRA-001.1-S1: Container serves the booking form.
+
+    GIVEN: The application image is built and its database is initialized.
+           The application port is published on the local host.
+           Existing rooms are seeded in the database.
+
+    WHEN: The application container starts and the user navigates to the booking route.
+
+    THEN: An HTTP request returns the HTML booking form successfully.
+    """
+    import requests
+
+    volume = f"{_VOLUME_PREFIX}-{uuid.uuid4().hex[:8]}"
+    base_url = f"http://localhost:{_APP_PORT}"
+    container_id = None
+    try:
+        _remove_volume(volume)
+        container_id = _start_app_container(volume, _APP_PORT)
+        _wait_for_http(base_url + "/booking")
+
+        response = requests.get(base_url + "/booking", timeout=5)
+
+        assert response.status_code == 200
+        assert "<form" in response.text
+        assert 'name="arrival"' in response.text
+        assert 'name="departure"' in response.text
+        assert 'name="room"' in response.text
+        assert 'name="client_identifier"' in response.text
+    finally:
+        if container_id:
+            _stop_container(container_id)
+        _remove_volume(volume)
+
+
+# ---------------------------------------------------------------------------
 # BOOKING-INFRA-001.1-S2
 # ---------------------------------------------------------------------------
 
@@ -214,8 +260,6 @@ def test_booking_infra_001_1_s2_booking_via_docker_container():
     """
     import requests
 
-    # GIVEN: The application image is built; a fresh volume holds the database;
-    #        the application port is published on the local host.
     volume = f"{_VOLUME_PREFIX}-{uuid.uuid4().hex[:8]}"
     base_url = f"http://localhost:{_APP_PORT}"
     container_id = None
@@ -224,15 +268,11 @@ def test_booking_infra_001_1_s2_booking_via_docker_container():
         container_id = _start_app_container(volume, _APP_PORT)
         _wait_for_http(base_url + "/booking")
 
-        # Seed a room
         _seed_data(volume, "A")
 
-        # WHEN: A booking request is submitted via the web interface.
-        # First get the booking form
         response = requests.get(base_url + "/booking", timeout=5)
         assert response.status_code == 200
 
-        # Submit booking request
         booking_response = requests.post(
             base_url + "/book",
             data={
@@ -244,17 +284,21 @@ def test_booking_infra_001_1_s2_booking_via_docker_container():
             timeout=5,
         )
 
-        # THEN: The booking is processed and persisted.
-        # A booking confirmation is displayed.
         assert booking_response.status_code == 200
         body = booking_response.text
-        assert "C123" in body or "2027-06-20" in body or "A" in body
+        assert "Booking Confirmed" in body
+        assert "A" in body
+        assert "C123" in body
+        assert "2027-06-20" in body
+        assert "2027-06-25" in body
 
-        # Verify reservation was persisted by checking reservation count
         reservation_count = _get_reservation_count(volume)
-        assert (
-            reservation_count == 1
-        ), f"Expected 1 reservation, got {reservation_count}"
+        assert reservation_count == 1
+
+        data = _get_db_tables(volume)
+        assert data["rooms"] == [["A"]]
+        assert data["reservations"] == [["A", "2027-06-20", "2027-06-25", "C123"]]
+        assert data["availability"] == [["A", "2027-06-20", "2027-06-25"]]
     finally:
         if container_id:
             _stop_container(container_id)
@@ -286,15 +330,12 @@ def test_booking_infra_001_2_s1_reuse_stored_reservations():
     try:
         _remove_volume(volume)
 
-        # Start first container
         container_id = _start_app_container(volume, _APP_PORT)
         _wait_for_http(base_url + "/booking")
 
-        # Seed a room
         _seed_data(volume, "A")
 
-        # Submit a booking via the web interface
-        requests.post(
+        booking_response = requests.post(
             base_url + "/book",
             data={
                 "room": "A",
@@ -304,33 +345,30 @@ def test_booking_infra_001_2_s1_reuse_stored_reservations():
             },
             timeout=5,
         )
+        assert booking_response.status_code == 200
 
-        # Verify reservation was created
-        reservation_count = _get_reservation_count(volume)
-        assert reservation_count == 1
-
-        # Capture table contents before replacement
         data_before = _get_db_tables(volume)
+        assert data_before["rooms"] == [["A"]]
+        assert data_before["reservations"] == [
+            ["A", "2027-06-20", "2027-06-25", "C123"]
+        ]
+        assert data_before["availability"] == [["A", "2027-06-20", "2027-06-25"]]
 
         _stop_container(container_id)
         container_id = None
         time.sleep(1)
 
-        # WHEN: The container is replaced using the same volume
         container_id = _start_app_container(volume, _APP_PORT)
         _wait_for_http(base_url + "/booking")
 
-        # THEN: The same room shows the same reservation status
         response = requests.get(
             base_url + "/availability",
             params={"arrival": "2027-06-21", "departure": "2027-06-24"},
             timeout=5,
         )
         assert response.status_code == 200
-        body = response.text
-        assert "<li>A</li>" not in body, "Room A should not be available (reserved)"
+        assert "<li>A</li>" not in response.text
 
-        # AND: Previously committed reservations and projection data remain intact
         data_after = _get_db_tables(volume)
 
         assert data_after["rooms"] == data_before["rooms"]
