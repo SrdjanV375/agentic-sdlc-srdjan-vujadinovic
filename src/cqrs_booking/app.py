@@ -7,6 +7,9 @@ import sqlite3
 from flask import Flask, render_template_string, request
 
 from cqrs_booking.availability import QueryService, ReadRegistry, ValidationError
+from cqrs_booking.booking import (
+    create_command_service,
+)
 
 _logger = logging.getLogger(__name__)
 
@@ -16,6 +19,14 @@ CREATE TABLE IF NOT EXISTS availability (
     room_name TEXT NOT NULL,
     arrival   TEXT NOT NULL,
     departure TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS reservations (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    room_name    TEXT NOT NULL,
+    arrival      TEXT NOT NULL,
+    departure    TEXT NOT NULL,
+    client_id    TEXT NOT NULL,
+    FOREIGN KEY (room_name) REFERENCES rooms(name)
 );
 """
 
@@ -123,6 +134,67 @@ def create_app(query_service: QueryService) -> Flask:
     @app.route("/booking", methods=["GET"])
     def booking():
         return render_template_string(_BOOKING_TEMPLATE)
+
+    @app.route("/book", methods=["POST"])
+    def book():
+        """Process a booking request."""
+        room = request.form.get("room")
+        arrival = request.form.get("arrival")
+        departure = request.form.get("departure")
+        client_id = request.form.get("client_identifier")
+
+        # Create a fresh command service for this request
+        db_path = os.environ.get("DATABASE_PATH", "booking.db")
+        conn = sqlite3.connect(db_path, check_same_thread=False)
+        command_service = create_command_service(conn)
+
+        try:
+            result = command_service.book_room(room, arrival, departure, client_id)
+            if result["success"]:
+                # Render confirmation page
+                return render_template_string(
+                    """\
+<!doctype html>
+<html>
+<head><title>Booking Confirmation</title></head>
+<body>
+  <h1>Booking Confirmed</h1>
+  <p>Your room has been booked successfully.</p>
+  <ul>
+    <li>Room: {{ room }}</li>
+    <li>Arrival: {{ arrival }}</li>
+    <li>Departure: {{ departure }}</li>
+    <li>Client ID: {{ client_id }}</li>
+  </ul>
+  <a href="/booking">Make another booking</a>
+  <br>
+  <a href="/availability">Search availability</a>
+</body>
+</html>
+""",
+                    room=result["room"],
+                    arrival=result["arrival"],
+                    departure=result["departure"],
+                    client_id=result["client_id"],
+                )
+            else:
+                # Render error page
+                return render_template_string(
+                    """\
+<!doctype html>
+<html>
+<head><title>Booking Failed</title></head>
+<body>
+  <h1>Booking Failed</h1>
+  <p class="error">{{ error }}</p>
+  <a href="/booking">Try again</a>
+</body>
+</html>
+""",
+                    error=result.get("error", "Unknown error"),
+                )
+        finally:
+            conn.close()
 
     return app
 
