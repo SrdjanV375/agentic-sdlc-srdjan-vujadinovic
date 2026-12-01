@@ -50,8 +50,11 @@ def test_booking_be_001_1_s1_successful_booking_with_atomic_update():
         read_registry = ReadRegistry(connection)
         command_service = CommandService(write_registry, read_registry, lambda r: True)
 
+        # Capture initial state
         data_before = tuple(connection.iterdump())
         changes_before = connection.total_changes
+        # Verify no pending transaction (connection should be in autocommit mode initially)
+        assert connection.in_transaction is False, "Connection should not be in a transaction before the call"
 
         # WHEN: A valid booking request is processed.
         result = command_service.book_room(
@@ -69,8 +72,12 @@ def test_booking_be_001_1_s1_successful_booking_with_atomic_update():
         assert result["client_id"] == "C123"
         assert "reservation_id" in result
 
+        # AND: Transaction has been committed - connection should be out of transaction
+        assert connection.in_transaction is False, "Transaction should be committed after success"
+
         # AND: The transaction was atomic - all changes occurred in one transaction.
         data_after = tuple(connection.iterdump())
+        assert data_after != data_before, "Data should have changed after successful booking"
 
         # AND: Data changed as expected
         cursor = connection.execute(
