@@ -215,8 +215,17 @@ def test_booking_be_001_1_s2_overlapping_booking_rejected_with_rollback():
         read_registry = ReadRegistry(connection)
         command_service = CommandService(write_registry, read_registry, lambda r: True)
 
+        # Capture initial state
         data_before = tuple(connection.iterdump())
         changes_before = connection.total_changes
+        # GIVEN: No transaction is active before the call.
+        assert (
+            connection.in_transaction is False
+        ), "Connection should not be in a transaction before the call"
+
+        # Capture SQL statements using trace callback
+        statements = []
+        connection.set_trace_callback(statements.append)
 
         # WHEN: A booking request overlaps with an existing reservation.
         result = command_service.book_room(
@@ -226,9 +235,68 @@ def test_booking_be_001_1_s2_overlapping_booking_rejected_with_rollback():
             client_id="C789",
         )
 
+        # END: Stop capturing statements
+        connection.set_trace_callback(None)
+
         # THEN: The booking is rejected with the expected error.
         assert result["success"] is False
         assert result["error"] == "Room not available for the selected dates."
+
+        # AND: No transaction remains active after rollback.
+        assert (
+            connection.in_transaction is False
+        ), "Transaction should be rolled back after rejection"
+
+        # AND: Normalize captured statements (case and whitespace)
+        def normalize(stmt: str) -> str:
+            return " ".join(stmt.strip().upper().split())
+
+        normalized = [normalize(s) for s in statements if s.strip()]
+
+        # AND: Assert statement order and counts
+        # 1. BEGIN IMMEDIATE or BEGIN EXCLUSIVE
+        begin_statements = [s for s in normalized if s.startswith("BEGIN")]
+        assert (
+            len(begin_statements) == 1
+        ), f"Expected one BEGIN, got: {begin_statements}"
+        assert (
+            "EXCLUSIVE" in begin_statements[0]
+        ), f"Expected BEGIN EXCLUSIVE, got {begin_statements[0]}"
+
+        # 2. The authoritative overlap SELECT from reservations
+        select_statements = [s for s in normalized if s.startswith("SELECT")]
+        assert (
+            len(select_statements) >= 1
+        ), f"Expected at least one SELECT, got {len(select_statements)}"
+        overlap_select = [s for s in select_statements if "RESERVATIONS" in s]
+        assert (
+            len(overlap_select) == 1
+        ), f"Expected exactly one reservations SELECT, got {overlap_select}"
+
+        # 3. ROLLBACK
+        rollback_statements = [s for s in normalized if s.startswith("ROLLBACK")]
+        assert (
+            len(rollback_statements) == 1
+        ), f"Expected exactly one ROLLBACK, got {rollback_statements}"
+
+        # THEN: SQL operations occur in the required transaction order.
+        assert (
+            normalized.index(begin_statements[0])
+            < normalized.index(overlap_select[0])
+            < normalized.index(rollback_statements[0])
+        )
+
+        # AND: No COMMIT
+        commit_statements = [s for s in normalized if s.startswith("COMMIT")]
+        assert (
+            len(commit_statements) == 0
+        ), f"Expected no COMMIT, got {commit_statements}"
+
+        # AND: No reservation/projection INSERT
+        insert_statements = [s for s in normalized if s.startswith("INSERT")]
+        assert (
+            len(insert_statements) == 0
+        ), f"Expected no INSERT, got {insert_statements}"
 
         # AND: No reservation was created.
         cursor = connection.execute(
