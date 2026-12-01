@@ -56,6 +56,31 @@ _AVAILABILITY_TEMPLATE = """\
 </html>
 """
 
+_BOOKING_TEMPLATE = """\
+<!doctype html>
+<html>
+<head><title>Book a Room</title></head>
+<body>
+  <h1>Book a Room</h1>
+  <form method="post" action="/book">
+    <label>Room:
+      <input type="text" name="room" required>
+    </label>
+    <label>Arrival:
+      <input type="date" name="arrival" required>
+    </label>
+    <label>Departure:
+      <input type="date" name="departure" required>
+    </label>
+    <label>Client Identifier:
+      <input type="text" name="client_identifier" required>
+    </label>
+    <button type="submit">Book</button>
+  </form>
+</body>
+</html>
+"""
+
 
 def create_app(query_service: QueryService) -> Flask:
     """Create and return the Flask application.
@@ -94,6 +119,10 @@ def create_app(query_service: QueryService) -> Flask:
             rooms=rooms,
             error=error,
         )
+
+    @app.route("/booking", methods=["GET"])
+    def booking():
+        return render_template_string(_BOOKING_TEMPLATE)
 
     return app
 
