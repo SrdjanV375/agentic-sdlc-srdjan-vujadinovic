@@ -144,10 +144,7 @@ def create_app(query_service: QueryService) -> Flask:
         client_id = request.form.get("client_identifier")
 
         # Log the booking attempt (without dates, client_id, or other sensitive data)
-        _logger.info(
-            "booking attempt: room=%s",
-            room or "<missing>",
-        )
+        _logger.info("booking attempt")
 
         # Create a fresh command service for this request
         db_path = os.environ.get("DATABASE_PATH", "booking.db")
@@ -158,10 +155,7 @@ def create_app(query_service: QueryService) -> Flask:
             result = command_service.book_room(room, arrival, departure, client_id)
             if result["success"]:
                 # Log booking success (exclude dates, client_id, other sensitive data)
-                _logger.info(
-                    "booking success: room=%s",
-                    room,
-                )
+                _logger.info("booking success")
                 # Render confirmation page
                 return render_template_string(
                     """\
@@ -190,11 +184,7 @@ def create_app(query_service: QueryService) -> Flask:
                 )
             else:
                 # Log booking failure (exclude dates, client_id, other sensitive data)
-                _logger.error(
-                    "booking failure: room=%s, error=%s",
-                    room,
-                    result.get("error", "unknown"),
-                )
+                _logger.error("booking failure")
                 # Render error page
                 return render_template_string(
                     """\

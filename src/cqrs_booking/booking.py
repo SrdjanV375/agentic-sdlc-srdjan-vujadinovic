@@ -155,10 +155,7 @@ class CommandService:
             if self.write_registry.check_overlap(room_name, arrival, departure):
                 self.connection.execute("ROLLBACK")
                 # Log overlap failure (exclude dates, client_id, other sensitive data)
-                _logger.error(
-                    "booking failure: room=%s, error=overlap",
-                    room_name,
-                )
+                _logger.error("booking failure")
                 return {
                     "success": False,
                     "error": "Room not available for the selected dates.",

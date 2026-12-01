@@ -448,20 +448,20 @@ def test_booking_infra_001_3_s1_successful_booking_logs_safely_no_details():
     logger.setLevel(logging.DEBUG)
 
     try:
-        # Seed the room before booking
+        # Seed the room before booking with a distinctive name
         conn = sqlite3.connect(tmp_path)
-        conn.execute("INSERT INTO rooms(name) VALUES (?)", ("A",))
+        conn.execute("INSERT INTO rooms(name) VALUES (?)", ("Luxury-Penthouse-777",))
         conn.commit()
         conn.close()
 
-        # WHEN: A valid booking request is processed.
+        # WHEN: A valid booking request is processed with distinctive data.
         response = client.post(
             "/book",
             data={
-                "room": "A",
+                "room": "Luxury-Penthouse-777",
                 "arrival": "2027-06-20",
                 "departure": "2027-06-25",
-                "client_identifier": "C123",
+                "client_identifier": "Client-X99-Z",
             },
         )
 
@@ -489,10 +489,15 @@ def test_booking_infra_001_3_s1_successful_booking_logs_safely_no_details():
 
         # AND: No log line contains client identifiers or booking details.
         all_output = "\n".join(formatted_lines)
-        assert "C123" not in all_output, "Client identifier must not appear in logs"
+        assert (
+            "Client-X99-Z" not in all_output
+        ), "Client identifier must not appear in logs"
         assert "2027-06-20" not in all_output, "Arrival date must not appear in logs"
         assert "2027-06-25" not in all_output, "Departure date must not appear in logs"
         assert "2027-06-21" not in all_output, "Unavailable date range must not appear"
+        assert (
+            "Luxury-Penthouse-777" not in all_output
+        ), "Room name must not appear in logs"
     finally:
         logger.removeHandler(handler)
         logger.setLevel(original_level)
@@ -538,9 +543,9 @@ def test_booking_infra_001_3_s2_failed_booking_logs_safely_no_details():
     app = create_app_from_env()
     client = app.test_client()
 
-    # Seed the room before any bookings
+    # Seed the room before any bookings with a distinctive name
     conn = sqlite3.connect(tmp_path)
-    conn.execute("INSERT INTO rooms(name) VALUES (?)", ("A",))
+    conn.execute("INSERT INTO rooms(name) VALUES (?)", ("Ocean-Villa-999",))
     conn.commit()
     conn.close()
 
@@ -548,7 +553,7 @@ def test_booking_infra_001_3_s2_failed_booking_logs_safely_no_details():
     client.post(
         "/book",
         data={
-            "room": "A",
+            "room": "Ocean-Villa-999",
             "arrival": "2027-06-10",
             "departure": "2027-06-15",
             "client_identifier": "C456",
@@ -576,7 +581,7 @@ def test_booking_infra_001_3_s2_failed_booking_logs_safely_no_details():
         response = client.post(
             "/book",
             data={
-                "room": "A",
+                "room": "Ocean-Villa-999",
                 "arrival": "2027-06-12",
                 "departure": "2027-06-17",
                 "client_identifier": "C789",
@@ -611,6 +616,7 @@ def test_booking_infra_001_3_s2_failed_booking_logs_safely_no_details():
         assert "C789" not in all_output, "Client identifier must not appear in logs"
         assert "2027-06-12" not in all_output, "Arrival date must not appear in logs"
         assert "2027-06-17" not in all_output, "Departure date must not appear in logs"
+        assert "Ocean-Villa-999" not in all_output, "Room name must not appear in logs"
 
     finally:
         logger.removeHandler(handler)
