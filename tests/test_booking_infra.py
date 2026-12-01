@@ -397,7 +397,9 @@ def test_booking_infra_001_2_s1_reuse_stored_reservations():
 # ---------------------------------------------------------------------------
 
 
-def test_booking_infra_001_3_s1_successful_booking_logs_safely_no_details():
+def test_booking_infra_001_3_s1_successful_booking_logs_safely_no_details(
+    monkeypatch,
+):
     """BOOKING-INFRA-001.3-S1: Successful booking logs safely.
 
     GIVEN: Application logging is enabled.
@@ -410,7 +412,9 @@ def test_booking_infra_001_3_s1_successful_booking_logs_safely_no_details():
     """
     import re
 
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+    monkeypatch.syspath_prepend(
+        str(Path(__file__).resolve().parents[1] / "src")
+    )
 
     from cqrs_booking.app import create_app_from_env
 
@@ -424,7 +428,7 @@ def test_booking_infra_001_3_s1_successful_booking_logs_safely_no_details():
     with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as tmp:
         tmp_path = tmp.name
 
-    os.environ["DATABASE_PATH"] = tmp_path
+    monkeypatch.setenv("DATABASE_PATH", tmp_path)
 
     # Create app using environment with temp database
     app = create_app_from_env()
@@ -510,7 +514,9 @@ def test_booking_infra_001_3_s1_successful_booking_logs_safely_no_details():
 # ---------------------------------------------------------------------------
 
 
-def test_booking_infra_001_3_s2_failed_booking_logs_safely_no_details():
+def test_booking_infra_001_3_s2_failed_booking_logs_safely_no_details(
+    monkeypatch,
+):
     """BOOKING-INFRA-001.3-S2: Failed booking logs safely.
 
     GIVEN: Application logging is enabled.
@@ -524,7 +530,9 @@ def test_booking_infra_001_3_s2_failed_booking_logs_safely_no_details():
     """
     import re
 
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+    monkeypatch.syspath_prepend(
+        str(Path(__file__).resolve().parents[1] / "src")
+    )
 
     from cqrs_booking.app import create_app_from_env
 
@@ -537,7 +545,7 @@ def test_booking_infra_001_3_s2_failed_booking_logs_safely_no_details():
     with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as tmp:
         tmp_path = tmp.name
 
-    os.environ["DATABASE_PATH"] = tmp_path
+    monkeypatch.setenv("DATABASE_PATH", tmp_path)
 
     # Create app using environment with temp database
     app = create_app_from_env()
