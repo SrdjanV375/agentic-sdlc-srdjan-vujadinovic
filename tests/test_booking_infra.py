@@ -11,7 +11,6 @@ import logging
 import os
 import sqlite3
 import subprocess  # nosec B404
-import sys
 import time
 import uuid
 from pathlib import Path
@@ -412,9 +411,7 @@ def test_booking_infra_001_3_s1_successful_booking_logs_safely_no_details(
     """
     import re
 
-    monkeypatch.syspath_prepend(
-        str(Path(__file__).resolve().parents[1] / "src")
-    )
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "src"))
 
     from cqrs_booking.app import create_app_from_env
 
@@ -530,9 +527,7 @@ def test_booking_infra_001_3_s2_failed_booking_logs_safely_no_details(
     """
     import re
 
-    monkeypatch.syspath_prepend(
-        str(Path(__file__).resolve().parents[1] / "src")
-    )
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "src"))
 
     from cqrs_booking.app import create_app_from_env
 

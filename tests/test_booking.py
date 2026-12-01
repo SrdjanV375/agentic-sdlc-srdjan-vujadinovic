@@ -2,20 +2,17 @@
 
 import sqlite3
 from datetime import date
-from unittest.mock import MagicMock
-
-import pytest
 
 
 def test_booking_be_001_1_s1_successful_booking_with_atomic_update():
     """BOOKING-BE-001.1-S1: Successful booking with atomic update.
 
-    GIVEN: WriteRegistry contains no conflicting reservation for the requested room/dates.
+    GIVEN: WriteRegistry has no conflicting reservation for the requested stay.
            ReadRegistry contains the current availability projection.
 
     WHEN: Command Service receives a valid booking request.
 
-    THEN: A serialized write transaction begins before checking authoritative reservations.
+    THEN: A serialized write transaction begins before the overlap check.
           The overlap check, reservation insertion and synchronous ReadRegistry update
           all occur within that same transaction.
           The transaction commits successfully.
@@ -52,9 +49,14 @@ def test_booking_be_001_1_s1_successful_booking_with_atomic_update():
 
         # Capture initial state
         data_before = tuple(connection.iterdump())
-        changes_before = connection.total_changes
-        # Verify no pending transaction (connection should be in autocommit mode initially)
-        assert connection.in_transaction is False, "Connection should not be in a transaction before the call"
+        # GIVEN: No transaction is active before the call.
+        assert (
+            connection.in_transaction is False
+        ), "Connection should not be in a transaction before the call"
+
+        # Capture SQL statements using trace callback
+        statements = []
+        connection.set_trace_callback(statements.append)
 
         # WHEN: A valid booking request is processed.
         result = command_service.book_room(
@@ -63,6 +65,9 @@ def test_booking_be_001_1_s1_successful_booking_with_atomic_update():
             departure=date(2027, 6, 25),
             client_id="C123",
         )
+
+        # END: Stop capturing statements
+        connection.set_trace_callback(None)
 
         # THEN: Success is returned with reservation details.
         assert result["success"] is True
@@ -73,11 +78,78 @@ def test_booking_be_001_1_s1_successful_booking_with_atomic_update():
         assert "reservation_id" in result
 
         # AND: Transaction has been committed - connection should be out of transaction
-        assert connection.in_transaction is False, "Transaction should be committed after success"
+        assert (
+            connection.in_transaction is False
+        ), "Transaction should be committed after success"
+
+        # AND: Normalize captured statements (case and whitespace)
+        def normalize(stmt: str) -> str:
+            return " ".join(stmt.strip().upper().split())
+
+        normalized = [normalize(s) for s in statements if s.strip()]
+
+        # AND: Assert statement order and counts
+        # 1. BEGIN IMMEDIATE or BEGIN EXCLUSIVE
+        begin_statements = [s for s in normalized if s.startswith("BEGIN")]
+        assert (
+            len(begin_statements) == 1
+        ), f"Expected one BEGIN, got: {begin_statements}"
+        assert (
+            "EXCLUSIVE" in begin_statements[0]
+        ), f"Expected BEGIN EXCLUSIVE, got {begin_statements[0]}"
+
+        # 2. The authoritative overlap SELECT from reservations
+        select_statements = [s for s in normalized if s.startswith("SELECT")]
+        assert (
+            len(select_statements) >= 1
+        ), f"Expected at least one SELECT, got {len(select_statements)}"
+        overlap_select = [s for s in select_statements if "RESERVATIONS" in s]
+        assert (
+            len(overlap_select) == 1
+        ), f"Expected exactly one reservations SELECT, got {overlap_select}"
+
+        # 3. INSERT into reservations
+        insert_reservations = [
+            s for s in normalized if s.startswith("INSERT INTO RESERVATIONS")
+        ]
+        assert (
+            len(insert_reservations) == 1
+        ), f"Expected exactly one reservations INSERT, got {len(insert_reservations)}"
+
+        # 4. INSERT into availability
+        insert_availability = [
+            s for s in normalized if s.startswith("INSERT INTO AVAILABILITY")
+        ]
+        assert (
+            len(insert_availability) == 1
+        ), f"Expected exactly one availability INSERT, got {len(insert_availability)}"
+
+        # 5. COMMIT
+        commit_statements = [s for s in normalized if s.startswith("COMMIT")]
+        assert (
+            len(commit_statements) == 1
+        ), f"Expected exactly one COMMIT, got {len(commit_statements)}"
+
+        # THEN: SQL operations occur in the required transaction order.
+        assert (
+            normalized.index(begin_statements[0])
+            < normalized.index(overlap_select[0])
+            < normalized.index(insert_reservations[0])
+            < normalized.index(insert_availability[0])
+            < normalized.index(commit_statements[0])
+        )
+
+        # AND: No ROLLBACK
+        rollback_statements = [s for s in normalized if s.startswith("ROLLBACK")]
+        assert (
+            len(rollback_statements) == 0
+        ), f"Expected no ROLLBACK, got {rollback_statements}"
 
         # AND: The transaction was atomic - all changes occurred in one transaction.
         data_after = tuple(connection.iterdump())
-        assert data_after != data_before, "Data should have changed after successful booking"
+        assert (
+            data_after != data_before
+        ), "Data should have changed after successful booking"
 
         # AND: Data changed as expected
         cursor = connection.execute(
@@ -167,7 +239,11 @@ def test_booking_be_001_1_s2_overlapping_booking_rejected_with_rollback():
 
         # AND: Data remains unchanged (transaction was rolled back).
         data_after = tuple(connection.iterdump())
-        assert data_after == data_before, "Database state should be unchanged after rollback"
-        assert connection.total_changes == changes_before, "No changes should have been made"
+        assert (
+            data_after == data_before
+        ), "Database state should be unchanged after rollback"
+        assert (
+            connection.total_changes == changes_before
+        ), "No changes should have been made"
     finally:
         connection.close()
