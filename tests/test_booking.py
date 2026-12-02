@@ -1265,3 +1265,107 @@ def test_booking_story_001_s1_successful_booking_workflow():
             os.environ["DATABASE_PATH"] = original_path
         if os.path.exists(tmp_path):
             os.unlink(tmp_path)
+
+
+def test_booking_story_001_s2_overlapping_booking_rejected():
+    """BOOKING-STORY-001-S2: Overlapping booking rejected end-to-end.
+
+    GIVEN: Room A has an existing reservation and matching availability projection
+           for 2027-06-10 to 2027-06-15.
+           Client C456 submits a booking for A from 2027-06-12 to 2027-06-17.
+
+    WHEN: Submit POST /book with overlapping dates.
+
+    THEN: Response shows "Room not available for the selected dates."
+          and no booking confirmation.
+          Reservation and projection data remain unchanged.
+    """
+    import tempfile
+
+    from cqrs_booking.app import create_app_from_env
+
+    # Use a temporary database to avoid conflicts
+    with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as tmp:
+        tmp_path = tmp.name
+
+    import os
+
+    original_path = os.environ.get("DATABASE_PATH")
+    os.environ["DATABASE_PATH"] = tmp_path
+
+    try:
+        app = create_app_from_env()
+        client = app.test_client()
+
+        # Seed room A and pre-existing reservation
+        conn = sqlite3.connect(tmp_path)
+        conn.execute("INSERT INTO rooms(name) VALUES (?)", ("A",))
+        conn.execute(
+            "INSERT INTO reservations "
+            "(room_name, arrival, departure, client_id) VALUES (?, ?, ?, ?)",
+            ("A", "2027-06-10", "2027-06-15", "C123"),
+        )
+        conn.execute(
+            "INSERT INTO availability(room_name, arrival, departure) VALUES (?, ?, ?)",
+            ("A", "2027-06-10", "2027-06-15"),
+        )
+        conn.commit()
+
+        # Capture initial state
+        reservations_before = conn.execute(
+            "SELECT COUNT(*) FROM reservations"
+        ).fetchone()[0]
+        availability_before = conn.execute(
+            "SELECT COUNT(*) FROM availability"
+        ).fetchone()[0]
+        conn.close()
+
+        # WHEN: Submit booking for overlapping dates.
+        booking_response = client.post(
+            "/book",
+            data={
+                "room": "A",
+                "arrival": "2027-06-12",
+                "departure": "2027-06-17",
+                "client_identifier": "C456",
+            },
+        )
+
+        # THEN: Response shows "Room not available for the selected dates."
+        assert booking_response.status_code == 200
+        body = booking_response.data.decode()
+        assert "Booking Failed" in body
+        assert "Room not available for the selected dates" in body
+        assert "Booking Confirmed" not in body
+
+        # THEN: Reservation and projection data remain unchanged.
+        conn = sqlite3.connect(tmp_path)
+        reservations_after = conn.execute(
+            "SELECT COUNT(*) FROM reservations"
+        ).fetchone()[0]
+        availability_after = conn.execute(
+            "SELECT COUNT(*) FROM availability"
+        ).fetchone()[0]
+
+        # Verify existing reservation is still there
+        cursor = conn.execute(
+            "SELECT room_name, arrival, departure, client_id FROM reservations"
+        )
+        existing = cursor.fetchone()
+        assert existing == ("A", "2027-06-10", "2027-06-15", "C123")
+
+        conn.close()
+
+        assert (
+            reservations_after == reservations_before
+        ), "No new reservation should be created"
+        assert (
+            availability_after == availability_before
+        ), "No new availability entry should be created"
+    finally:
+        if original_path is None:
+            os.environ.pop("DATABASE_PATH", None)
+        else:
+            os.environ["DATABASE_PATH"] = original_path
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
