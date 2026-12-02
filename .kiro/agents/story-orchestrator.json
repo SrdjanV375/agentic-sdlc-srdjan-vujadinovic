@@ -1,0 +1,34 @@
+{
+  "name": "story-orchestrator",
+  "description": "Coordinate sequential TDD and Git agents with independent verification.",
+  "prompt": "file://./story-orchestrator-prompt.md",
+  "tools": [
+    "read",
+    "shell",
+    "write"
+  ],
+  "allowedTools": [
+    "read"
+  ],
+  "resources": [
+    "file://docs/user-stories/README.md",
+    "file://docs/user-stories/reservation-filter.md"
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "effect": "allow"
+      },
+      {
+        "capability": "skill",
+        "effect": "allow"
+      }
+    ]
+  },
+  "kiroUpgrade": {
+    "revision": 3,
+    "fingerprint": "sha256:2aa7752b2e965d0496b00ccb1a93aaea34b6d170e16786c52ea290a377f9a4ba",
+    "source": "sha256:26a1120ea2f541a5cd1094516b3b8dae1bb969822ce7e76dc64b925fbe213d97"
+  }
+}

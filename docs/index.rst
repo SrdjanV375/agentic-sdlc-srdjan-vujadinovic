@@ -38,3 +38,4 @@ Room availability and reservations for one hotel.
    user-stories/booking
    user-stories/infrastructure
    user-stories/overview
+   user-stories/reservation-filter

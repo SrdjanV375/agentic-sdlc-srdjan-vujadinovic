@@ -20,12 +20,13 @@ The Web Interface supports both domains via HTTP routes ([Chapter 3](../architec
 | 4 | INFRA-STORY-002 | AS A developer I WANT SQLite data on a persistent Docker volume SO THAT replacing the application container does not lose reservation and availability data. | No (Supporting) | Proposed — pending review | INFRA-STORY-001 |
 | 5 | INFRA-STORY-003 | AS A developer I WANT high-level operation outcomes logged without client identifiers or booking details SO THAT I can diagnose failures while protecting user privacy. | No (Supporting) | Proposed — pending review | INFRA-STORY-001 |
 | 6 | OVERVIEW-STORY-001 | AS A local application user I WANT to inspect rooms and reservations SO THAT I can see who booked each stay. | No (Supporting) | Requested extension — not instructor-reviewed | AVAILABILITY-STORY-001, BOOKING-STORY-001, INFRA-STORY-001 |
+| 7 | RESERVATION-FILTER-STORY-001 | AS A local application user I WANT to filter reservations by room SO THAT I can inspect its stays. | No (Supporting) | Owner-approved for implementation | OVERVIEW-STORY-001 |
 
 **Implementation order note:** Establish the Docker test environment (AVAILABILITY-INFRA-001.4) first. Follow INFRA → BE → FE → E2E for applicable scenario work. Runtime acceptance checks exercise application behavior and require that behavior to exist. Business priority is distinct from implementation dependencies; this note does not claim a different historical execution order.
 
 **Pareto rationale:**
 
-The inventory includes two Core stories (primary business value: hotel search and book workflows) and four Supporting stories (deployment, persistence, diagnostics and the requested room/reservation overview).
+The inventory includes two Core stories (primary business value: hotel search and book workflows) and five Supporting stories (deployment, persistence, diagnostics, room/reservation overview and room filtering).
 
 Each Core story has independent business value:
 - Search delivers standalone value by showing availability before booking.
@@ -35,15 +36,15 @@ Supporting goals reference the existing Docker deployment, persistence and loggi
 
 ## Pareto Prioritization
 
-**Revised inventory:** 6 stories, including the requested local overview extension.
+**Revised inventory:** 7 stories, including the requested overview and reservation-filter extensions.
 
-**Core:** 2 stories (33.3%).
+**Core:** 2 stories (28.6%).
 
-**Supporting:** 4 stories.
+**Supporting:** 5 stories.
 
-**Ratio:** 2/6 = 33.3%.
+**Ratio:** 2/7 = 28.6%.
 
-This 33.3% Core ratio exceeds the course's approximate 20% target because the architecture defines only two essential user workflows (FR1: search, FR2: book). The three infrastructure Supporting stories represent operational requirements that were already present in the manual and agent bundles but now have explicit parent stories for organizational clarity. This reorganization adds no functionality, duplicate scenarios or new historical RED-GREEN cycles; it maps existing requirements to clearer documentation structure.
+This 28.6% Core ratio exceeds the course's approximate 20% target because the architecture defines only two essential user workflows (FR1: search, FR2: book). The three infrastructure Supporting stories represent operational requirements that were already present in the manual and agent bundles but now have explicit parent stories for organizational clarity. This reorganization adds no functionality, duplicate scenarios or new historical RED-GREEN cycles; it maps existing requirements to clearer documentation structure.
 
 ## Progress
 
@@ -73,6 +74,7 @@ This 33.3% Core ratio exceeds the course's approximate 20% target because the ar
 | BOOKING-STORY-001 | BOOKING | Verified | Verified | Verified | Verified |
 | INFRA-STORY-003 | INFRA | Verified | N/A | N/A | N/A |
 | OVERVIEW-STORY-001 | OVERVIEW | Verified (shared) | Verified | Verified | Verified |
+| RESERVATION-FILTER-STORY-001 | OVERVIEW | Shared existing deployment | Not implemented | Not implemented | Not implemented |
 
 **Historical implementation evidence at commit 9eb8bf2 (per supplied verification):**
 - Container suite: 36 passed, 6 skipped.
@@ -180,3 +182,14 @@ The subsequent UI refactor is `e318abc`. These observed RED/GREEN results
 apply to the overview scenarios. They do not establish test-first ordering
 for earlier tests added against existing Booking behavior; see
 [development process](../testing.md#development-process).
+
+
+## Orchestrator implementation queue
+
+The six existing parent stories are verified at the recorded baseline above.
+The new [reservation-filter story](reservation-filter.md) is owner-approved but
+**Not implemented**. It is the only pending implementation, priority 7, after
+OVERVIEW-STORY-001. Its three scenarios are S1 (BE), S2 (FE/integration), and S3
+(E2E), reusing verified local Docker infrastructure. The inventory now has 42
+explicit scenario IDs; this does not mean 42 test functions. Mark this queue empty
+only after the orchestrator has verified the new story and its CI results.
