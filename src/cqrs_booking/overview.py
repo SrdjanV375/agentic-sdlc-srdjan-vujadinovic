@@ -17,3 +17,12 @@ class OverviewQueries:
                 row[0]
                 for row in connection.execute("SELECT name FROM rooms ORDER BY name")
             ]
+
+    def reservations(self) -> list[dict]:
+        with closing(sqlite3.connect(self.database_uri, uri=True)) as connection:
+            connection.row_factory = sqlite3.Row
+            rows = connection.execute(
+                "SELECT id, room_name, arrival, departure, client_id "
+                "FROM reservations ORDER BY arrival, id"
+            )
+            return [dict(row) for row in rows]

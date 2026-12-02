@@ -107,6 +107,11 @@ def create_app(query_service: QueryService) -> Flask:
         queries = OverviewQueries(os.environ.get("DATABASE_PATH", "booking.db"))
         return render_template("rooms.html", rooms=queries.rooms())
 
+    @app.route("/reservations")
+    def reservations():
+        queries = OverviewQueries(os.environ.get("DATABASE_PATH", "booking.db"))
+        return render_template("reservations.html", reservations=queries.reservations())
+
     @app.route("/availability")
     def availability():
         arrival = request.args.get("arrival")

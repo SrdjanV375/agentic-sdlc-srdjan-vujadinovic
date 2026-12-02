@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><title>Reservations · CQRS Booking</title></head>
+<body>
+  <h1>Reservations</h1>
+  {% if reservations %}
+  <table>
+    <thead><tr><th>Reference</th><th>Room</th><th>Client identifier</th><th>Arrival</th><th>Departure</th></tr></thead>
+    <tbody>{% for reservation in reservations %}
+      <tr><td>#{{ reservation.id }}</td><td>{{ reservation.room_name }}</td><td>{{ reservation.client_id }}</td><td>{{ reservation.arrival }}</td><td>{{ reservation.departure }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% else %}<p>No reservations yet.</p>{% endif %}
+</body>
+</html>
