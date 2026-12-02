@@ -6,79 +6,113 @@
 |--------|------------------|--------------|
 | AVAILABILITY | Query Service, ReadRegistry | [Chapter 5: Components](../../architecture/05-building-block-view.md#components) |
 | BOOKING | Command Service, WriteRegistry, ReadRegistry | [Chapter 5: Components](../../architecture/05-building-block-view.md#components) |
+| INFRASTRUCTURE | Docker, SQLite, Logging | [Chapter 7: Deployment View](../../architecture/07-deployment-view.md), [Chapter 8: Cross-cutting Concepts](../../architecture/08-cross-cutting-concepts.md) |
 
-Domains map to CQRS components. The Web Interface supports both domains via HTTP routes ([Chapter 3](../../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes)).
+The Web Interface supports both domains via HTTP routes ([Chapter 3](../../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes)).
 
 ## Prioritized Stories
 
-| Priority | Story ID | User story | Core | Bundle status | Dependencies |
-|----------|----------|------------|------|---------------|--------------|
-| 1 | AVAILABILITY-STORY-001 | AS A Hotel User I WANT to find available rooms for my arrival and departure dates SO THAT I can choose a room for my stay. | Yes | Approved | None |
-| 2 | BOOKING-STORY-001 | AS A Hotel User I WANT to reserve an available room using my client identifier and stay dates SO THAT the room is reserved for my stay. | Yes | Approved | None |
+| Business Priority | Story ID | User story | Core | Bundle status | Dependencies |
+|-------------------|----------|------------|------|---------------|--------------|
+| 1 | AVAILABILITY-STORY-001 | AS A Hotel User I WANT to find available rooms for my arrival and departure dates SO THAT I can choose a room for my stay. | Yes (Core) | Approved | None |
+| 2 | BOOKING-STORY-001 | AS A Hotel User I WANT to reserve an available room using my client identifier and stay dates SO THAT the room is reserved for my stay. | Yes (Core) | Approved | None |
+| 3 | INFRA-STORY-001 | AS A developer I WANT to run the application in a local Docker container SO THAT I can demonstrate the search and booking interfaces consistently. | No (Supporting) | Proposed — pending review | None |
+| 4 | INFRA-STORY-002 | AS A developer I WANT SQLite data on a persistent Docker volume SO THAT replacing the application container does not lose reservation and availability data. | No (Supporting) | Proposed — pending review | INFRA-STORY-001 |
+| 5 | INFRA-STORY-003 | AS A developer I WANT high-level operation outcomes logged without client identifiers or booking details SO THAT I can diagnose failures while protecting user privacy. | No (Supporting) | Proposed — pending review | INFRA-STORY-001 |
+
+**Implementation order note:** Establish the Docker test environment (AVAILABILITY-INFRA-001.4) first. Follow INFRA → BE → FE → E2E for applicable scenario work. Runtime acceptance checks exercise application behavior and require that behavior to exist. Business priority is distinct from implementation dependencies; this note does not claim a different historical execution order.
 
 **Pareto rationale:**
 
-Both original stories are core because together they cover the kata's main search-and-book workflow. Each has independent value:
+The inventory includes two Core stories (primary business value: hotel search and book workflows) and three Supporting stories (enabling operational value: deployment, persistence, diagnostics).
+
+Each Core story has independent business value:
 - Search delivers standalone value by showing availability before booking.
 - Booking delivers standalone value by allowing reservations without requiring a prior search; it validates availability against authoritative WriteRegistry data.
 
-Supporting requirements (validation, persistence, logging, consistency) are covered by scenarios and appropriate FE/BE/INFRA sub-stories. Both availability and booking sub-stories are approved. See sub-story inventory below.
+Supporting goals reference the existing Docker deployment, persistence and logging scenarios. The original bundles retain their historical documentation approval; the new supporting organization is proposed for review. Supporting requirements remain mandatory.
 
 ## Pareto Prioritization
 
-**Inventory:** 2 original stories.
+**Revised inventory:** 5 stories.
 
-**Core:** 2 stories (100%).
+**Core:** 2 stories (40%).
 
-**Supporting:** 0 stories.
+**Supporting:** 3 stories.
 
-**Ratio:** 2/2 = 100%.
+**Ratio:** 2/5 = 40%.
 
-This 100% core ratio departs from the course's approximate 20% target because the architecture defines only two essential user workflows. Neither story was split or invented to force a ratio; both represent distinct, necessary user-facing functionality in the kata scope.
+This 40% Core ratio exceeds the course's approximate 20% target because the architecture defines only two essential user workflows (FR1: search, FR2: book). The three Supporting stories represent operational requirements that were already present in the manual and agent bundles but now have explicit parent stories for organizational clarity. This reorganization adds no functionality, duplicate scenarios or new historical RED-GREEN cycles; it maps existing requirements to clearer documentation structure.
 
 ## Progress
 
 - Core story bundles reviewed and approved: 2/2
-- Core stories implemented and verified: 1/2
+- Supporting story documentation: 3 proposed, pending review
 - Requirements approval does not imply implementation completion.
 
 ### Bundle Documentation Status
 
 | Story ID | Status |
 |----------|--------|
+| INFRA-STORY-001 | Proposed — pending review |
+| INFRA-STORY-002 | Proposed — pending review |
 | AVAILABILITY-STORY-001 | Approved |
 | BOOKING-STORY-001 | Approved |
+| INFRA-STORY-003 | Proposed — pending review |
 
 ### Implementation Progress
 
 | Story ID | Domain | INFRA | BE | FE | E2E |
 |----------|--------|-------|----|----|-----|
-| AVAILABILITY-STORY-001 | AVAILABILITY | Implemented and verified | Implemented and verified | Implemented and verified | Implemented and verified |
-| BOOKING-STORY-001 | BOOKING | Not started | Not started | Not started | Not started |
+| INFRA-STORY-001 | INFRA | Verified | N/A | N/A | N/A |
+| INFRA-STORY-002 | INFRA | Verified | N/A | N/A | N/A |
+| AVAILABILITY-STORY-001 | AVAILABILITY | Verified | Verified | Verified | Verified |
+| BOOKING-STORY-001 | BOOKING | Verified | Verified | Verified | Verified |
+| INFRA-STORY-003 | INFRA | Verified | N/A | N/A | N/A |
 
-Implementation order: INFRA → BE → FE → original-story E2E verification.
+**Implementation evidence at commit 9eb8bf2 (per supplied verification):**
+- Container suite: 36 passed, 6 skipped.
+- Docker-dependent host tests: 6 passed, 0 skipped.
+- AVAILABILITY-STORY-001 E2E and validation tests pass.
+- BOOKING-STORY-001 implementation exists and tests pass at commit 9eb8bf2.
+- Supporting INFRA stories reference existing AVAILABILITY-INFRA and BOOKING-INFRA scenarios.
 
 ## Sub-Story Inventory
 
-### Existing (from manual bundle)
+All existing scenario IDs and tests are preserved from the manual (availability) and agent (booking) bundles.
+This infrastructure reorganization references existing scenarios by their exact IDs; no duplicate scenarios are created.
 
-| Story ID | Type | Parent | Status |
-|----------|------|--------|--------|
-| AVAILABILITY-FE-001.1 | FE | AVAILABILITY-STORY-001 | Approved |
-| AVAILABILITY-BE-001.1 | BE | AVAILABILITY-STORY-001 | Approved |
-| AVAILABILITY-INFRA-001.1 | INFRA | AVAILABILITY-STORY-001 | Approved |
-| AVAILABILITY-INFRA-001.2 | INFRA | AVAILABILITY-STORY-001 | Approved |
-| AVAILABILITY-INFRA-001.3 | INFRA | AVAILABILITY-STORY-001 | Approved |
+### Infrastructure supporting stories (proposed)
 
-### Existing (booking bundle approved for documentation)
+| Story ID | Type | Parent | Status | Referenced scenario IDs |
+|----------|------|--------|--------|-------------------------|
+| INFRA-STORY-001 | INFRA | N/A | Proposed — pending review | AVAILABILITY-INFRA-001.1-S1, BOOKING-INFRA-001.1-S1, BOOKING-INFRA-001.1-S2 |
+| INFRA-STORY-002 | INFRA | N/A | Proposed — pending review | AVAILABILITY-INFRA-001.2-S1, BOOKING-INFRA-001.2-S1 |
+| INFRA-STORY-003 | INFRA | N/A | Proposed — pending review | AVAILABILITY-INFRA-001.3-S1, BOOKING-INFRA-001.3-S1, BOOKING-INFRA-001.3-S2 |
 
-| Story ID | Type | Parent | Status |
-|----------|------|--------|--------|
-| BOOKING-FE-001.1 | FE | BOOKING-STORY-001 | Approved |
-| BOOKING-BE-001.1 | BE | BOOKING-STORY-001 | Approved |
-| BOOKING-INFRA-001.1 | INFRA | BOOKING-STORY-001 | Approved |
-| BOOKING-INFRA-001.2 | INFRA | BOOKING-STORY-001 | Approved |
-| BOOKING-INFRA-001.3 | INFRA | BOOKING-STORY-001 | Approved |
+### Availability domain (manual bundle approved)
+
+| Story ID | Type | Parent | Status | Scenario IDs | Test file path |
+|----------|------|--------|--------|--------------|----------------|
+| AVAILABILITY-FE-001.1 | FE | AVAILABILITY-STORY-001 | Approved | AVAILABILITY-FE-001.1-S1, AVAILABILITY-FE-001.1-S2 | tests/test_availability_fe.py |
+| AVAILABILITY-BE-001.1 | BE | AVAILABILITY-STORY-001 | Approved | AVAILABILITY-BE-001.1-S1, AVAILABILITY-BE-001.1-S2 | tests/test_availability.py |
+| AVAILABILITY-INFRA-001.1 | INFRA | AVAILABILITY-STORY-001 | Approved | AVAILABILITY-INFRA-001.1-S1 | tests/test_availability_infra.py |
+| AVAILABILITY-INFRA-001.2 | INFRA | AVAILABILITY-STORY-001 | Approved | AVAILABILITY-INFRA-001.2-S1 | tests/test_availability_infra.py |
+| AVAILABILITY-INFRA-001.3 | INFRA | AVAILABILITY-STORY-001 | Approved | AVAILABILITY-INFRA-001.3-S1 | tests/test_availability_infra.py |
+
+| AVAILABILITY-INFRA-001.4 | INFRA | AVAILABILITY-STORY-001 | Existing shared prerequisite | AVAILABILITY-INFRA-001.4-S1 through S4 | Docker verification commands in availability.md |
+
+### Booking domain (agent bundle approved)
+
+| Story ID | Type | Parent | Status | Scenario IDs | Test file path |
+|----------|------|--------|--------|--------------|----------------|
+| BOOKING-FE-001.1 | FE | BOOKING-STORY-001 | Approved | BOOKING-FE-001.1-S1, BOOKING-FE-001.1-S2, BOOKING-FE-001.1-S3, BOOKING-FE-001.1-S4 | tests/test_booking.py |
+| BOOKING-BE-001.1 | BE | BOOKING-STORY-001 | Approved | BOOKING-BE-001.1-S1, BOOKING-BE-001.1-S2, BOOKING-BE-001.1-S3, BOOKING-BE-001.1-S4, BOOKING-BE-001.1-S5 | tests/test_booking.py |
+| BOOKING-INFRA-001.1 | INFRA | BOOKING-STORY-001 | Approved | BOOKING-INFRA-001.1-S1, BOOKING-INFRA-001.1-S2 | tests/test_booking_infra.py |
+| BOOKING-INFRA-001.2 | INFRA | BOOKING-STORY-001 | Approved | BOOKING-INFRA-001.2-S1 | tests/test_booking_infra.py |
+| BOOKING-INFRA-001.3 | INFRA | BOOKING-STORY-001 | Approved | BOOKING-INFRA-001.3-S1, BOOKING-INFRA-001.3-S2 | tests/test_booking_infra.py |
+
+These supporting parents do not create new scenarios; they provide documentation organization for existing requirements.
 
 ## Resolved Requirements
 

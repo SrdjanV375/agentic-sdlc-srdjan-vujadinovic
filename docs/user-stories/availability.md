@@ -1,7 +1,21 @@
 # Availability — Manual Story Bundle
 
 This bundle is the manual exercise from Module 3, Part 1.
-Status: Approved for documentation. Implementation: Not started.
+Status: Approved for documentation. Implementation: Verified at commit 9eb8bf2.
+
+## Infrastructure Dependencies
+
+Availability functionality depends on shared infrastructure defined in:
+- [INFRA-STORY-001](./infrastructure.md) — Local Docker deployment
+- [INFRA-STORY-002](./infrastructure.md) — Persistent storage
+- [INFRA-STORY-003](./infrastructure.md) — Privacy-safe diagnostics
+
+All shared requirements are counted once in the inventory; no duplicate scenarios are created.
+
+## Historical Approval
+
+This manual bundle was approved in the Module 3, Part 1 exercise.
+The infrastructure supporting stories (INFRA-STORY-001, INFRA-STORY-002, INFRA-STORY-003) are proposed for documentation reorganization; they reference existing scenarios without creating new requirements.
 
 ## AVAILABILITY-STORY-001 — Search available rooms
 
