@@ -1486,3 +1486,93 @@ def test_booking_story_001_s3_booking_on_departure_date():
             os.environ["DATABASE_PATH"] = original_path
         if os.path.exists(tmp_path):
             os.unlink(tmp_path)
+
+
+def test_booking_story_001_s4_invalid_dates_rejected_before_transaction():
+    """BOOKING-STORY-001-S4: Invalid dates rejected end-to-end.
+
+    GIVEN: Room A exists and client C123 is valid.
+
+    WHEN: Submit arrival 2027-06-15 and departure 2027-06-12 through POST /book.
+
+    THEN: The response shows the expected date-validation error
+          and no booking confirmation.
+          Complete reservation and availability projection rows before
+          and after: both must remain unchanged.
+    """
+    import tempfile
+
+    from cqrs_booking.app import create_app_from_env
+
+    # Use a temporary database to avoid conflicts
+    with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as tmp:
+        tmp_path = tmp.name
+
+    import os
+
+    original_path = os.environ.get("DATABASE_PATH")
+    os.environ["DATABASE_PATH"] = tmp_path
+
+    try:
+        app = create_app_from_env()
+        client = app.test_client()
+
+        # Seed room A before testing
+        conn = sqlite3.connect(tmp_path)
+        conn.execute("INSERT INTO rooms(name) VALUES (?)", ("A",))
+        conn.commit()
+
+        # Capture complete state before
+        reservations_before = conn.execute(
+            "SELECT room_name, arrival, departure, client_id "
+            "FROM reservations ORDER BY id"
+        ).fetchall()
+        availability_before = conn.execute(
+            "SELECT room_name, arrival, departure "
+            "FROM availability ORDER BY room_name, arrival"
+        ).fetchall()
+        conn.close()
+
+        # WHEN: Invalid dates (arrival after departure) submitted.
+        booking_response = client.post(
+            "/book",
+            data={
+                "room": "A",
+                "arrival": "2027-06-15",
+                "departure": "2027-06-12",
+                "client_identifier": "C123",
+            },
+        )
+
+        # THEN: Response shows date-validation error.
+        assert booking_response.status_code == 200
+        body = booking_response.data.decode()
+        assert "Booking Failed" in body
+        assert "Arrival must be before departure" in body
+        assert "Booking Confirmed" not in body
+
+        # THEN: Compare complete reservation and availability rows.
+        conn = sqlite3.connect(tmp_path)
+        reservations_after = conn.execute(
+            "SELECT room_name, arrival, departure, client_id "
+            "FROM reservations ORDER BY id"
+        ).fetchall()
+        availability_after = conn.execute(
+            "SELECT room_name, arrival, departure "
+            "FROM availability ORDER BY room_name, arrival"
+        ).fetchall()
+        conn.close()
+
+        assert (
+            reservations_after == reservations_before
+        ), "Reservations must remain unchanged"
+        assert (
+            availability_after == availability_before
+        ), "Availability must remain unchanged"
+    finally:
+        if original_path is None:
+            os.environ.pop("DATABASE_PATH", None)
+        else:
+            os.environ["DATABASE_PATH"] = original_path
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
