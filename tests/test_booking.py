@@ -315,3 +315,165 @@ def test_booking_be_001_1_s2_overlapping_booking_rejected_with_rollback():
         ), "No changes should have been made"
     finally:
         connection.close()
+
+
+def test_booking_be_001_1_s3_read_projection_update_failure_triggers_rollback(
+    monkeypatch,
+):
+    """BOOKING-BE-001.1-S3: Read-projection update failure triggers rollback.
+
+    GIVEN: WriteRegistry is configured to fail on ReadRegistry update step.
+           WriteRegistry has no conflicting reservation for requested room/dates.
+           ReadRegistry is available but will fail during update.
+
+    WHEN: Command Service receives a valid booking request.
+
+    THEN: The transaction is rolled back.
+          No reservation is created in WriteRegistry.
+          ReadRegistry remains unchanged.
+          Command Service returns a generic failure (no success confirmation).
+    """
+    from cqrs_booking.booking import CommandService, ReadRegistry, WriteRegistry
+
+    connection = sqlite3.connect(":memory:")
+    try:
+        # GIVEN: Schema and initial state with no conflicting reservation
+        connection.executescript(
+            """
+            CREATE TABLE rooms (name TEXT PRIMARY KEY);
+            CREATE TABLE availability (
+                room_name TEXT NOT NULL,
+                arrival TEXT NOT NULL,
+                departure TEXT NOT NULL
+            );
+            CREATE TABLE reservations (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                room_name TEXT NOT NULL,
+                arrival TEXT NOT NULL,
+                departure TEXT NOT NULL,
+                client_id TEXT NOT NULL
+            );
+            INSERT INTO rooms (name) VALUES ('A');
+            """
+        )
+        connection.commit()
+
+        write_registry = WriteRegistry(connection)
+        read_registry = ReadRegistry(connection)
+        command_service = CommandService(write_registry, read_registry, lambda r: True)
+
+        # Capture initial state
+        data_before = tuple(connection.iterdump())
+        # GIVEN: No transaction is active before the call.
+        assert (
+            connection.in_transaction is False
+        ), "Connection should not be in a transaction before the call"
+
+        # Capture SQL statements using trace callback
+        statements = []
+        connection.set_trace_callback(statements.append)
+
+        # WHEN: Configure WriteRegistry to fail during availability projection update
+        def failing_projection(room_name, arrival, departure):
+            raise RuntimeError("Simulated projection failure")
+
+        monkeypatch.setattr(
+            write_registry,
+            "insert_availability_projection",
+            failing_projection,
+        )
+
+        # WHEN: A valid booking request is processed but fails during projection update
+        result = command_service.book_room(
+            room_name="A",
+            arrival=date(2027, 6, 20),
+            departure=date(2027, 6, 25),
+            client_id="C123",
+        )
+
+        # END: Stop capturing statements
+        connection.set_trace_callback(None)
+
+        # THEN: The booking fails with a generic error
+        assert result["success"] is False
+        assert result["error"] == "Booking failed. Please try again."
+
+        # AND: No transaction remains active after rollback.
+        assert (
+            connection.in_transaction is False
+        ), "Transaction should be rolled back after failure"
+
+        # AND: Normalize captured statements (case and whitespace)
+        def normalize(stmt: str) -> str:
+            return " ".join(stmt.strip().upper().split())
+
+        normalized = [normalize(s) for s in statements if s.strip()]
+
+        # AND: Assert transaction began
+        begin_statements = [s for s in normalized if s.startswith("BEGIN")]
+        assert (
+            len(begin_statements) == 1
+        ), f"Expected one BEGIN, got: {begin_statements}"
+        assert (
+            "EXCLUSIVE" in begin_statements[0]
+        ), f"Expected BEGIN EXCLUSIVE, got {begin_statements[0]}"
+
+        # AND: The authoritative overlap SELECT from reservations
+        select_statements = [s for s in normalized if s.startswith("SELECT")]
+        assert (
+            len(select_statements) >= 1
+        ), f"Expected at least one SELECT, got {len(select_statements)}"
+        overlap_select = [s for s in select_statements if "RESERVATIONS" in s]
+        assert (
+            len(overlap_select) == 1
+        ), f"Expected exactly one reservations SELECT, got {overlap_select}"
+
+        # AND: INSERT into reservations occurred (before the failure)
+        insert_reservations = [
+            s for s in normalized if s.startswith("INSERT INTO RESERVATIONS")
+        ]
+        assert (
+            len(insert_reservations) == 1
+        ), f"Expected exactly one reservations INSERT, got {len(insert_reservations)}"
+
+        # AND: ROLLBACK occurred
+        rollback_statements = [s for s in normalized if s.startswith("ROLLBACK")]
+        assert (
+            len(rollback_statements) == 1
+        ), f"Expected exactly one ROLLBACK, got {rollback_statements}"
+
+        # THEN: SQL operations occur in the required transaction order.
+        assert (
+            normalized.index(begin_statements[0])
+            < normalized.index(overlap_select[0])
+            < normalized.index(insert_reservations[0])
+            < normalized.index(rollback_statements[0])
+        )
+
+        # AND: No COMMIT
+        commit_statements = [s for s in normalized if s.startswith("COMMIT")]
+        assert (
+            len(commit_statements) == 0
+        ), f"Expected no COMMIT, got {commit_statements}"
+
+        # AND: No reservation was created (rolled back).
+        cursor = connection.execute(
+            "SELECT COUNT(*) FROM reservations WHERE client_id = 'C123'"
+        )
+        count = cursor.fetchone()[0]
+        assert count == 0, f"Expected 0 reservations, got {count}"
+
+        # AND: No availability projection entry was created (rolled back).
+        cursor = connection.execute(
+            "SELECT COUNT(*) FROM availability WHERE room_name = 'A'"
+        )
+        count = cursor.fetchone()[0]
+        assert count == 0, f"Expected 0 availability entries, got {count}"
+
+        # AND: Data remains unchanged (transaction was rolled back).
+        data_after = tuple(connection.iterdump())
+        assert (
+            data_after == data_before
+        ), "Database state should be unchanged after rollback"
+    finally:
+        connection.close()
