@@ -14,8 +14,8 @@ SO THAT I can demonstrate the search and booking interfaces consistently.
 
 Priority: Supporting.
 
-Architecture: [Chapter 7 — Planned Deployment](../../architecture/07-deployment-view.md#planned-deployment-architecture),
-[Chapter 7 — Docker Host](../../architecture/07-deployment-view.md#docker-host).
+Architecture: [Chapter 7 — Planned Deployment](../architecture/07-deployment-view.md#planned-deployment-architecture),
+[Chapter 7 — Docker Host](../architecture/07-deployment-view.md#docker-host).
 
 ## INFRA-STORY-002 — Persistence across container replacement
 
@@ -25,8 +25,8 @@ SO THAT replacing the application container does not lose reservation and availa
 
 Priority: Supporting.
 
-Architecture: [Chapter 7 — Docker Host](../../architecture/07-deployment-view.md#docker-host),
-[Chapter 8 — Configuration](../../architecture/08-cross-cutting-concepts.md#configuration).
+Architecture: [Chapter 7 — Docker Host](../architecture/07-deployment-view.md#docker-host),
+[Chapter 8 — Configuration](../architecture/08-cross-cutting-concepts.md#configuration).
 
 ## INFRA-STORY-003 — Privacy-safe operational diagnostics
 
@@ -36,9 +36,9 @@ SO THAT I can diagnose failures while protecting user privacy.
 
 Priority: Supporting.
 
-Architecture: [Chapter 8 — Logging](../../architecture/08-cross-cutting-concepts.md#logging),
-[Chapter 8 — Error Handling](../../architecture/08-cross-cutting-concepts.md#error-handling),
-[Chapter 10 — Quality Scenarios](../../architecture/10-quality-requirements.md#quality-scenarios).
+Architecture: [Chapter 8 — Logging](../architecture/08-cross-cutting-concepts.md#logging),
+[Chapter 8 — Error Handling](../architecture/08-cross-cutting-concepts.md#error-handling),
+[Chapter 10 — Quality Scenarios](../architecture/10-quality-requirements.md#quality-scenarios).
 
 ## Infrastructure Applicability and Dependencies
 
@@ -103,3 +103,36 @@ Existing container/HTTP tests provide runtime integration evidence for deploymen
 The availability bundle (manual exercise) and booking bundle (agent-generated exercise) were approved for documentation in the respective Module 3 exercises.
 
 The three supporting parent stories (INFRA-STORY-001, INFRA-STORY-002, INFRA-STORY-003) are newly proposed documentation organization. They reference existing scenarios from the manual and agent bundles without creating new requirements or claiming separate historical development.
+
+
+## Local setup extensions
+
+The supporting-story reorganization reused existing scenarios. The following
+Module 6 extensions add the initial-data and single-command startup behavior.
+They do not change the historical approval status of the original bundles.
+
+### INFRA-STORY-001-S1 — Prepare initial rooms
+
+**GIVEN** a fresh local deployment with a writable database path,
+**WHEN** `python -m cqrs_booking.seed` is run,
+**THEN** the schema and rooms A and B exist, without initial reservations.
+Repeating the command preserves existing rooms, reservations and projection data.
+
+Evidence: `tests/test_demo_setup.py`, functions
+`test_infra_story_001_s1_seed_initial_rooms` and
+`test_infra_story_001_s1_repeated_seed_preserves_data`.
+Implementation: `src/cqrs_booking/seed.py`; commits `9170dff` and `4b92b6f`.
+
+### INFRA-STORY-001-S2 — Start a usable local application
+
+**GIVEN** a running Docker daemon, an available host port and an unused container name,
+**WHEN** `bash start.sh` is executed,
+**THEN** the image is built, a persistent volume is prepared, initial rooms are
+seeded and the application starts. Once HTTP is ready, search returns A and B on
+a fresh database and the booking form is reachable. Existing container names are
+rejected rather than overwritten.
+
+Evidence: `tests/test_startup.py`, function
+`test_infra_story_001_s2_start_script_serves_seeded_application`.
+Implementation: `start.sh`; commit `5ccad1e`.
+See [deployment instructions](../running.md) and [test commands](../testing.md).

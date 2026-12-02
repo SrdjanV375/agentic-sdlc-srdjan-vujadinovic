@@ -25,11 +25,11 @@ SO THAT the room is reserved for my stay.
 
 Priority: High. Pareto: Core.
 
-Architecture: [Chapter 1 — Requirements Overview](../../architecture/01-introduction-and-goals.md#requirements-overview),
-[Chapter 5 — Components](../../architecture/05-building-block-view.md#components),
-[Chapter 6 — Successful Booking](../../architecture/06-runtime-view.md#successful-booking),
-[Chapter 6 — Reject Overlapping Booking](../../architecture/06-runtime-view.md#reject-overlapping-booking),
-[Chapter 11 — Risks and Technical Debts](../../architecture/11-risks-and-technical-debts.md).
+Architecture: [Chapter 1 — Requirements Overview](../architecture/01-introduction-and-goals.md#requirements-overview),
+[Chapter 5 — Components](../architecture/05-building-block-view.md#components),
+[Chapter 6 — Successful Booking](../architecture/06-runtime-view.md#successful-booking),
+[Chapter 6 — Reject Overlapping Booking](../architecture/06-runtime-view.md#reject-overlapping-booking),
+[Chapter 11 — Risks and Technical Debts](../architecture/11-risks-and-technical-debts.md).
 
 ### SCENARIO 1: Successful booking
 
@@ -133,9 +133,9 @@ AS A Hotel User
 I WANT a booking form with validation feedback and clear outcomes
 SO THAT I can submit a valid reservation or correct my input.
 
-Architecture: [Chapter 3 — Proposed Routes](../../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes),
-[Chapter 8 — Input Validation](../../architecture/08-cross-cutting-concepts.md#input-validation),
-[Chapter 8 — Error Handling](../../architecture/08-cross-cutting-concepts.md#error-handling).
+Architecture: [Chapter 3 — Proposed Routes](../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes),
+[Chapter 8 — Input Validation](../architecture/08-cross-cutting-concepts.md#input-validation),
+[Chapter 8 — Error Handling](../architecture/08-cross-cutting-concepts.md#error-handling).
 
 ### SCENARIO 1: Valid booking submission
 
@@ -205,10 +205,10 @@ AS A Hotel User
 I WANT bookings to validate inputs, check overlaps, and update availability atomically
 SO THAT I am not double-booked and availability is accurate.
 
-Architecture: [Chapter 5 — Components](../../architecture/05-building-block-view.md#components),
-[Chapter 6 — Transaction Handling](../../architecture/06-runtime-view.md#successful-booking),
-[Chapter 8 — Input Validation](../../architecture/08-cross-cutting-concepts.md#input-validation),
-[Chapter 8 — Transaction Handling](../../architecture/08-cross-cutting-concepts.md#transaction-handling).
+Architecture: [Chapter 5 — Components](../architecture/05-building-block-view.md#components),
+[Chapter 6 — Transaction Handling](../architecture/06-runtime-view.md#successful-booking),
+[Chapter 8 — Input Validation](../architecture/08-cross-cutting-concepts.md#input-validation),
+[Chapter 8 — Transaction Handling](../architecture/08-cross-cutting-concepts.md#transaction-handling).
 
 ### SCENARIO 1: Successful booking with atomic update
 
@@ -299,7 +299,7 @@ AS A developer
 I WANT to run the application in a local Docker container
 SO THAT the booking interface can be demonstrated consistently.
 
-Architecture: [Chapter 7 — Planned Deployment](../../architecture/07-deployment-view.md#planned-deployment-architecture),
+Architecture: [Chapter 7 — Planned Deployment](../architecture/07-deployment-view.md#planned-deployment-architecture),
 [AVAILABILITY-INFRA-001.1](./availability.md).
 
 ### SCENARIO 1: Reach the booking interface
@@ -340,8 +340,8 @@ AS A developer
 I WANT SQLite data on a persistent Docker volume
 SO THAT replacing the application container does not lose booking data.
 
-Architecture: [Chapter 7 — Docker Host](../../architecture/07-deployment-view.md#docker-host),
-[Chapter 8 — Configuration](../../architecture/08-cross-cutting-concepts.md#configuration),
+Architecture: [Chapter 7 — Docker Host](../architecture/07-deployment-view.md#docker-host),
+[Chapter 8 — Configuration](../architecture/08-cross-cutting-concepts.md#configuration),
 [AVAILABILITY-INFRA-001.2](./availability.md).
 
 ### SCENARIO 1: Reuse stored reservations
@@ -367,8 +367,8 @@ AS A developer
 I WANT high-level booking outcomes logged without exposing client identifiers or booking details
 SO THAT I can diagnose failures while protecting user privacy.
 
-Architecture: [Chapter 8 — Logging](../../architecture/08-cross-cutting-concepts.md#logging),
-[Chapter 8 — Error Handling](../../architecture/08-cross-cutting-concepts.md#error-handling),
+Architecture: [Chapter 8 — Logging](../architecture/08-cross-cutting-concepts.md#logging),
+[Chapter 8 — Error Handling](../architecture/08-cross-cutting-concepts.md#error-handling),
 [AVAILABILITY-INFRA-001.3](./availability.md).
 
 ### SCENARIO 1: Record a successful booking safely
@@ -415,23 +415,23 @@ Architecture: [Chapter 8 — Logging](../../architecture/08-cross-cutting-concep
 
 | Scenario ID | Containing Story ID | Architecture reference |
 |-------------|---------------------|------------------------|
-| BOOKING-STORY-001-S1 | BOOKING-STORY-001 | [Chapter 1](../../architecture/01-introduction-and-goals.md#requirements-overview), [Chapter 5](../../architecture/05-building-block-view.md#components), [Chapter 6](../../architecture/06-runtime-view.md#successful-booking), [Chapter 11](../../architecture/11-risks-and-technical-debts.md) |
-| BOOKING-STORY-001-S2 | BOOKING-STORY-001 | [Chapter 1](../../architecture/01-introduction-and-goals.md#requirements-overview), [Chapter 5](../../architecture/05-building-block-view.md#components), [Chapter 6](../../architecture/06-runtime-view.md#reject-overlapping-booking), [Chapter 11](../../architecture/11-risks-and-technical-debts.md) |
-| BOOKING-STORY-001-S3 | BOOKING-STORY-001 | [Chapter 1](../../architecture/01-introduction-and-goals.md#requirements-overview), [Chapter 5](../../architecture/05-building-block-view.md#components), [Chapter 6](../../architecture/06-runtime-view.md#successful-booking), [Chapter 11](../../architecture/11-risks-and-technical-debts.md) |
-| BOOKING-STORY-001-S4 | BOOKING-STORY-001 | [Chapter 1](../../architecture/01-introduction-and-goals.md#requirements-overview), [Chapter 8](../../architecture/08-cross-cutting-concepts.md#input-validation) |
-| BOOKING-STORY-001-S5 | BOOKING-STORY-001 | [Chapter 1](../../architecture/01-introduction-and-goals.md#requirements-overview), [Chapter 8](../../architecture/08-cross-cutting-concepts.md#input-validation) |
-| BOOKING-STORY-001-S6 | BOOKING-STORY-001 | [Chapter 1](../../architecture/01-introduction-and-goals.md#requirements-overview), [Chapter 8](../../architecture/08-cross-cutting-concepts.md#input-validation) |
-| BOOKING-FE-001.1-S1 | BOOKING-FE-001.1 | [Chapter 3](../../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes), [Chapter 8](../../architecture/08-cross-cutting-concepts.md#input-validation), [Chapter 8](../../architecture/08-cross-cutting-concepts.md#error-handling) |
-| BOOKING-FE-001.1-S2 | BOOKING-FE-001.1 | [Chapter 3](../../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes), [Chapter 8](../../architecture/08-cross-cutting-concepts.md#input-validation) |
-| BOOKING-FE-001.1-S3 | BOOKING-FE-001.1 | [Chapter 3](../../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes), [Chapter 8](../../architecture/08-cross-cutting-concepts.md#input-validation) |
-| BOOKING-FE-001.1-S4 | BOOKING-FE-001.1 | [Chapter 3](../../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes), [Chapter 8](../../architecture/08-cross-cutting-concepts.md#input-validation) |
-| BOOKING-BE-001.1-S1 | BOOKING-BE-001.1 | [Chapter 5](../../architecture/05-building-block-view.md#components), [Chapter 6](../../architecture/06-runtime-view.md#successful-booking), [Chapter 8](../../architecture/08-cross-cutting-concepts.md#transaction-handling) |
-| BOOKING-BE-001.1-S2 | BOOKING-BE-001.1 | [Chapter 5](../../architecture/05-building-block-view.md#components), [Chapter 6](../../architecture/06-runtime-view.md#reject-overlapping-booking), [Chapter 8](../../architecture/08-cross-cutting-concepts.md#transaction-handling) |
-| BOOKING-BE-001.1-S3 | BOOKING-BE-001.1 | [Chapter 5](../../architecture/05-building-block-view.md#components), [Chapter 6](../../architecture/06-runtime-view.md#successful-booking), [Chapter 8](../../architecture/08-cross-cutting-concepts.md#transaction-handling) |
-| BOOKING-BE-001.1-S4 | BOOKING-BE-001.1 | [Chapter 5](../../architecture/05-building-block-view.md#components), [Chapter 8](../../architecture/08-cross-cutting-concepts.md#input-validation) |
-| BOOKING-BE-001.1-S5 | BOOKING-BE-001.1 | [Chapter 5](../../architecture/05-building-block-view.md#components), [Chapter 8](../../architecture/08-cross-cutting-concepts.md#input-validation) |
-| BOOKING-INFRA-001.1-S1 | BOOKING-INFRA-001.1 | [Chapter 7](../../architecture/07-deployment-view.md#planned-deployment-architecture), [AVAILABILITY-INFRA-001.1](./availability.md) |
-| BOOKING-INFRA-001.1-S2 | BOOKING-INFRA-001.1 | [Chapter 7](../../architecture/07-deployment-view.md#docker-host), [Chapter 7](../../architecture/07-deployment-view.md#planned-deployment-architecture) |
-| BOOKING-INFRA-001.2-S1 | BOOKING-INFRA-001.2 | [Chapter 7](../../architecture/07-deployment-view.md#docker-host), [Chapter 8](../../architecture/08-cross-cutting-concepts.md#configuration), [AVAILABILITY-INFRA-001.2](./availability.md) |
-| BOOKING-INFRA-001.3-S1 | BOOKING-INFRA-001.3 | [Chapter 8](../../architecture/08-cross-cutting-concepts.md#logging), [AVAILABILITY-INFRA-001.3](./availability.md) |
-| BOOKING-INFRA-001.3-S2 | BOOKING-INFRA-001.3 | [Chapter 8](../../architecture/08-cross-cutting-concepts.md#logging), [Chapter 8](../../architecture/08-cross-cutting-concepts.md#error-handling), [AVAILABILITY-INFRA-001.3](./availability.md) |
+| BOOKING-STORY-001-S1 | BOOKING-STORY-001 | [Chapter 1](../architecture/01-introduction-and-goals.md#requirements-overview), [Chapter 5](../architecture/05-building-block-view.md#components), [Chapter 6](../architecture/06-runtime-view.md#successful-booking), [Chapter 11](../architecture/11-risks-and-technical-debts.md) |
+| BOOKING-STORY-001-S2 | BOOKING-STORY-001 | [Chapter 1](../architecture/01-introduction-and-goals.md#requirements-overview), [Chapter 5](../architecture/05-building-block-view.md#components), [Chapter 6](../architecture/06-runtime-view.md#reject-overlapping-booking), [Chapter 11](../architecture/11-risks-and-technical-debts.md) |
+| BOOKING-STORY-001-S3 | BOOKING-STORY-001 | [Chapter 1](../architecture/01-introduction-and-goals.md#requirements-overview), [Chapter 5](../architecture/05-building-block-view.md#components), [Chapter 6](../architecture/06-runtime-view.md#successful-booking), [Chapter 11](../architecture/11-risks-and-technical-debts.md) |
+| BOOKING-STORY-001-S4 | BOOKING-STORY-001 | [Chapter 1](../architecture/01-introduction-and-goals.md#requirements-overview), [Chapter 8](../architecture/08-cross-cutting-concepts.md#input-validation) |
+| BOOKING-STORY-001-S5 | BOOKING-STORY-001 | [Chapter 1](../architecture/01-introduction-and-goals.md#requirements-overview), [Chapter 8](../architecture/08-cross-cutting-concepts.md#input-validation) |
+| BOOKING-STORY-001-S6 | BOOKING-STORY-001 | [Chapter 1](../architecture/01-introduction-and-goals.md#requirements-overview), [Chapter 8](../architecture/08-cross-cutting-concepts.md#input-validation) |
+| BOOKING-FE-001.1-S1 | BOOKING-FE-001.1 | [Chapter 3](../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes), [Chapter 8](../architecture/08-cross-cutting-concepts.md#input-validation), [Chapter 8](../architecture/08-cross-cutting-concepts.md#error-handling) |
+| BOOKING-FE-001.1-S2 | BOOKING-FE-001.1 | [Chapter 3](../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes), [Chapter 8](../architecture/08-cross-cutting-concepts.md#input-validation) |
+| BOOKING-FE-001.1-S3 | BOOKING-FE-001.1 | [Chapter 3](../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes), [Chapter 8](../architecture/08-cross-cutting-concepts.md#input-validation) |
+| BOOKING-FE-001.1-S4 | BOOKING-FE-001.1 | [Chapter 3](../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes), [Chapter 8](../architecture/08-cross-cutting-concepts.md#input-validation) |
+| BOOKING-BE-001.1-S1 | BOOKING-BE-001.1 | [Chapter 5](../architecture/05-building-block-view.md#components), [Chapter 6](../architecture/06-runtime-view.md#successful-booking), [Chapter 8](../architecture/08-cross-cutting-concepts.md#transaction-handling) |
+| BOOKING-BE-001.1-S2 | BOOKING-BE-001.1 | [Chapter 5](../architecture/05-building-block-view.md#components), [Chapter 6](../architecture/06-runtime-view.md#reject-overlapping-booking), [Chapter 8](../architecture/08-cross-cutting-concepts.md#transaction-handling) |
+| BOOKING-BE-001.1-S3 | BOOKING-BE-001.1 | [Chapter 5](../architecture/05-building-block-view.md#components), [Chapter 6](../architecture/06-runtime-view.md#successful-booking), [Chapter 8](../architecture/08-cross-cutting-concepts.md#transaction-handling) |
+| BOOKING-BE-001.1-S4 | BOOKING-BE-001.1 | [Chapter 5](../architecture/05-building-block-view.md#components), [Chapter 8](../architecture/08-cross-cutting-concepts.md#input-validation) |
+| BOOKING-BE-001.1-S5 | BOOKING-BE-001.1 | [Chapter 5](../architecture/05-building-block-view.md#components), [Chapter 8](../architecture/08-cross-cutting-concepts.md#input-validation) |
+| BOOKING-INFRA-001.1-S1 | BOOKING-INFRA-001.1 | [Chapter 7](../architecture/07-deployment-view.md#planned-deployment-architecture), [AVAILABILITY-INFRA-001.1](./availability.md) |
+| BOOKING-INFRA-001.1-S2 | BOOKING-INFRA-001.1 | [Chapter 7](../architecture/07-deployment-view.md#docker-host), [Chapter 7](../architecture/07-deployment-view.md#planned-deployment-architecture) |
+| BOOKING-INFRA-001.2-S1 | BOOKING-INFRA-001.2 | [Chapter 7](../architecture/07-deployment-view.md#docker-host), [Chapter 8](../architecture/08-cross-cutting-concepts.md#configuration), [AVAILABILITY-INFRA-001.2](./availability.md) |
+| BOOKING-INFRA-001.3-S1 | BOOKING-INFRA-001.3 | [Chapter 8](../architecture/08-cross-cutting-concepts.md#logging), [AVAILABILITY-INFRA-001.3](./availability.md) |
+| BOOKING-INFRA-001.3-S2 | BOOKING-INFRA-001.3 | [Chapter 8](../architecture/08-cross-cutting-concepts.md#logging), [Chapter 8](../architecture/08-cross-cutting-concepts.md#error-handling), [AVAILABILITY-INFRA-001.3](./availability.md) |

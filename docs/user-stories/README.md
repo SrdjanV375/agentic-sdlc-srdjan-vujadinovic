@@ -4,11 +4,11 @@
 
 | Domain | Major components | Architecture |
 |--------|------------------|--------------|
-| AVAILABILITY | Query Service, ReadRegistry | [Chapter 5: Components](../../architecture/05-building-block-view.md#components) |
-| BOOKING | Command Service, WriteRegistry, ReadRegistry | [Chapter 5: Components](../../architecture/05-building-block-view.md#components) |
-| INFRASTRUCTURE | Docker, SQLite, Logging | [Chapter 7: Deployment View](../../architecture/07-deployment-view.md), [Chapter 8: Cross-cutting Concepts](../../architecture/08-cross-cutting-concepts.md) |
+| AVAILABILITY | Query Service, ReadRegistry | [Chapter 5: Components](../architecture/05-building-block-view.md#components) |
+| BOOKING | Command Service, WriteRegistry, ReadRegistry | [Chapter 5: Components](../architecture/05-building-block-view.md#components) |
+| INFRASTRUCTURE | Docker, SQLite, Logging | [Chapter 7: Deployment View](../architecture/07-deployment-view.md), [Chapter 8: Cross-cutting Concepts](../architecture/08-cross-cutting-concepts.md) |
 
-The Web Interface supports both domains via HTTP routes ([Chapter 3](../../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes)).
+The Web Interface supports both domains via HTTP routes ([Chapter 3](../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes)).
 
 ## Prioritized Stories
 
@@ -121,3 +121,10 @@ These supporting parents do not create new scenarios; they provide documentation
 ## Open Requirements
 
 - No open requirements for the availability domain.
+
+## Module 6 setup extensions
+
+INFRA-STORY-001 additionally includes S1 (initial rooms, repeatable setup) and S2
+(single-command local startup). Definitions, test mappings and implementation
+commits are in [the infrastructure bundle](infrastructure.md#local-setup-extensions).
+These are new setup behaviors beyond the earlier documentation-only reorganization.

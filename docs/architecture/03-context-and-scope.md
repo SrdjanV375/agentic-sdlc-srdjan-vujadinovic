@@ -28,6 +28,7 @@ No external service integrations are planned.
 
 ### Browser-to-Application Communication (proposed routes)
 - **HTTP GET** `/availability` — Renders HTML form and displays available rooms for given dates
+- **HTTP GET** `/booking` — Renders the booking form
 - **HTTP POST** `/book` — Processes booking submission and displays outcome
 
 Flask renders HTML pages and forms, consistent with ADR-001.

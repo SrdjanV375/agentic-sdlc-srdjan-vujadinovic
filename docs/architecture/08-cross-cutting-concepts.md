@@ -3,7 +3,7 @@
 ## Input Validation
 
 - **Availability searches** — Valid arrival and departure dates, with arrival before departure
-- **Bookings** — Same date validation, plus non-empty client identifier and existing room (both proposed project rules)
+- **Bookings** — Same date validation, plus non-empty client identifier and existing room (implemented project validation rules)
 
 Validation happens before executing the query or booking command.
 
@@ -28,7 +28,7 @@ Validation happens before executing the query or booking command.
 
 ## Configuration
 
-- **SQLite database path** — Configurable via environment variable or config file
+- **SQLite database path** — Configured via `DATABASE_PATH`; no configuration-file reader is implemented
 - Configuration is loaded at application startup
 
 ## Authentication

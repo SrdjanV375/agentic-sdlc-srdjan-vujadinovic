@@ -2,7 +2,7 @@
 
 ## Planned Deployment Architecture
 
-The application is planned to run locally in Docker for development and testing.
+The application runs locally in Docker for development and testing. The heading below retains its original anchor for story traceability.
 
 ![Deployment View](diagrams/deployment.svg)
 
@@ -23,4 +23,4 @@ Contains one Docker application container and one persistent volume:
 | Application | Flask serves HTTP; runs in Docker container with volume mounted |
 | CI Testing | pytest runs inside the test container and exits after completion |
 
-This is the planned architecture. Docker setup and CI/CD pipelines are not yet implemented.
+The implementation uses `start.sh` to build the image, seed rooms and launch the application. SQLite is mounted at `/data/booking.db` on a named volume. Application CI builds and tests the image on every push; documentation deployment is a separate workflow. See [running instructions](../running.md) and [testing](../testing.md).

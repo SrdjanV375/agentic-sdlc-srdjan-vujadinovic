@@ -4,3 +4,8 @@
 **/*.pyc
 .pytest_cache
 .kiro
+
+.venv-docs/
+.venv-tests/
+docs/_build/
+*.db

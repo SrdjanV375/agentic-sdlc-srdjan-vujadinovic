@@ -25,8 +25,8 @@ SO THAT I can choose a room for my stay.
 
 Priority: High. Pareto: Core.
 
-Architecture: [Chapter 1 — Requirements Overview](../../architecture/01-introduction-and-goals.md#requirements-overview),
-[Chapter 6 — Search Available Rooms](../../architecture/06-runtime-view.md#search-available-rooms).
+Architecture: [Chapter 1 — Requirements Overview](../architecture/01-introduction-and-goals.md#requirements-overview),
+[Chapter 6 — Search Available Rooms](../architecture/06-runtime-view.md#search-available-rooms).
 
 ### SCENARIO 1: Display available rooms
 
@@ -81,8 +81,8 @@ AS A Hotel User
 I WANT a date search form with clear results and validation feedback
 SO THAT I can find a suitable room or correct my input.
 
-Architecture: [Chapter 3 — Proposed Routes](../../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes),
-[Chapter 10 — Quality Scenarios](../../architecture/10-quality-requirements.md#quality-scenarios).
+Architecture: [Chapter 3 — Proposed Routes](../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes),
+[Chapter 10 — Quality Scenarios](../architecture/10-quality-requirements.md#quality-scenarios).
 
 ### SCENARIO 1: Submit a valid search
 
@@ -121,8 +121,8 @@ AS A Hotel User
 I WANT availability results to reflect existing reservations
 SO THAT I am shown only rooms available for my stay.
 
-Architecture: [Chapter 5 — Components](../../architecture/05-building-block-view.md#components),
-[Chapter 8 — Input Validation](../../architecture/08-cross-cutting-concepts.md#input-validation).
+Architecture: [Chapter 5 — Components](../architecture/05-building-block-view.md#components),
+[Chapter 8 — Input Validation](../architecture/08-cross-cutting-concepts.md#input-validation).
 
 ### SCENARIO 1: Query the read projection
 
@@ -161,7 +161,7 @@ AS A developer
 I WANT to run the application in a local Docker container
 SO THAT the search interface can be demonstrated consistently.
 
-Architecture: [Chapter 7 — Planned Deployment](../../architecture/07-deployment-view.md#planned-deployment-architecture).
+Architecture: [Chapter 7 — Planned Deployment](../architecture/07-deployment-view.md#planned-deployment-architecture).
 
 ### SCENARIO 1: Reach the search interface
 
@@ -185,8 +185,8 @@ AS A developer
 I WANT SQLite data on a persistent Docker volume
 SO THAT replacing the application container does not lose availability data.
 
-Architecture: [Chapter 7 — Docker Host](../../architecture/07-deployment-view.md#docker-host),
-[Chapter 8 — Configuration](../../architecture/08-cross-cutting-concepts.md#configuration).
+Architecture: [Chapter 7 — Docker Host](../architecture/07-deployment-view.md#docker-host),
+[Chapter 8 — Configuration](../architecture/08-cross-cutting-concepts.md#configuration).
 
 ### SCENARIO 1: Reuse stored data
 
@@ -211,8 +211,8 @@ AS A developer
 I WANT high-level search outcomes logged
 SO THAT I can diagnose failures without exposing booking details.
 
-Architecture: [Chapter 8 — Logging](../../architecture/08-cross-cutting-concepts.md#logging),
-[Chapter 8 — Error Handling](../../architecture/08-cross-cutting-concepts.md#error-handling).
+Architecture: [Chapter 8 — Logging](../architecture/08-cross-cutting-concepts.md#logging),
+[Chapter 8 — Error Handling](../architecture/08-cross-cutting-concepts.md#error-handling).
 
 ### SCENARIO 1: Record a failed search safely
 
@@ -238,7 +238,7 @@ AS A developer
 I WANT a Docker image that builds successfully and runs pytest
 SO THAT I can verify the project's test suite consistently in CI.
 
-Architecture: [Chapter 7 — Planned Deployment](../../architecture/07-deployment-view.md#planned-deployment-architecture),
+Architecture: [Chapter 7 — Planned Deployment](../architecture/07-deployment-view.md#planned-deployment-architecture),
 [Dockerfile](../../Dockerfile),
 [requirements.txt](../../requirements.txt),
 [AVAILABILITY-INFRA-001.1](./availability.md).
@@ -327,23 +327,23 @@ docker run --rm kata-tests
 
 ## Date-Boundary Rule
 
-Arrival is inclusive, departure is exclusive. Arrival must be before departure. A new stay may start on the previous stay's departure date (see [Chapter 11](../../architecture/11-risks-and-technical-debts.md)).
+Arrival is inclusive, departure is exclusive. Arrival must be before departure. A new stay may start on the previous stay's departure date (see [Chapter 11](../architecture/11-risks-and-technical-debts.md)).
 
 ## Traceability
 
 | Scenario ID | Containing Story ID | Architecture reference |
 |-------------|---------------------|------------------------|
-| AVAILABILITY-STORY-001-S1 | AVAILABILITY-STORY-001 | [Chapter 1](../../architecture/01-introduction-and-goals.md#requirements-overview), [Chapter 6](../../architecture/06-runtime-view.md#search-available-rooms) |
-| AVAILABILITY-STORY-001-S2 | AVAILABILITY-STORY-001 | [Chapter 1](../../architecture/01-introduction-and-goals.md#requirements-overview), [Chapter 6](../../architecture/06-runtime-view.md#search-available-rooms) |
-| AVAILABILITY-STORY-001-S3 | AVAILABILITY-STORY-001 | [Chapter 1](../../architecture/01-introduction-and-goals.md#requirements-overview), [Chapter 6](../../architecture/06-runtime-view.md#search-available-rooms), [Chapter 11](../../architecture/11-risks-and-technical-debts.md) |
-| AVAILABILITY-FE-001.1-S1 | AVAILABILITY-FE-001.1 | [Chapter 3](../../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes), [Chapter 10](../../architecture/10-quality-requirements.md#quality-scenarios) |
-| AVAILABILITY-FE-001.1-S2 | AVAILABILITY-FE-001.1 | [Chapter 3](../../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes), [Chapter 10](../../architecture/10-quality-requirements.md#quality-scenarios) |
-| AVAILABILITY-BE-001.1-S1 | AVAILABILITY-BE-001.1 | [Chapter 5](../../architecture/05-building-block-view.md#components), [Chapter 8](../../architecture/08-cross-cutting-concepts.md#input-validation) |
-| AVAILABILITY-BE-001.1-S2 | AVAILABILITY-BE-001.1 | [Chapter 5](../../architecture/05-building-block-view.md#components), [Chapter 8](../../architecture/08-cross-cutting-concepts.md#input-validation) |
-| AVAILABILITY-INFRA-001.1-S1 | AVAILABILITY-INFRA-001.1 | [Chapter 7](../../architecture/07-deployment-view.md#planned-deployment-architecture) |
-| AVAILABILITY-INFRA-001.2-S1 | AVAILABILITY-INFRA-001.2 | [Chapter 7](../../architecture/07-deployment-view.md#docker-host), [Chapter 8](../../architecture/08-cross-cutting-concepts.md#configuration) |
-| AVAILABILITY-INFRA-001.3-S1 | AVAILABILITY-INFRA-001.3 | [Chapter 8](../../architecture/08-cross-cutting-concepts.md#logging), [Chapter 8](../../architecture/08-cross-cutting-concepts.md#error-handling) |
-| AVAILABILITY-INFRA-001.4-S1 | AVAILABILITY-INFRA-001.4 | [Chapter 7](../../architecture/07-deployment-view.md#planned-deployment-architecture), [Dockerfile](../../Dockerfile) |
-| AVAILABILITY-INFRA-001.4-S2 | AVAILABILITY-INFRA-001.4 | [Chapter 7](../../architecture/07-deployment-view.md#planned-deployment-architecture), [requirements.txt](../../requirements.txt) |
-| AVAILABILITY-INFRA-001.4-S3 | AVAILABILITY-INFRA-001.4 | [Chapter 7](../../architecture/07-deployment-view.md#planned-deployment-architecture), [Dockerfile](../../Dockerfile) |
-| AVAILABILITY-INFRA-001.4-S4 | AVAILABILITY-INFRA-001.4 | [Chapter 7](../../architecture/07-deployment-view.md#planned-deployment-architecture), [Dockerfile](../../Dockerfile) |
+| AVAILABILITY-STORY-001-S1 | AVAILABILITY-STORY-001 | [Chapter 1](../architecture/01-introduction-and-goals.md#requirements-overview), [Chapter 6](../architecture/06-runtime-view.md#search-available-rooms) |
+| AVAILABILITY-STORY-001-S2 | AVAILABILITY-STORY-001 | [Chapter 1](../architecture/01-introduction-and-goals.md#requirements-overview), [Chapter 6](../architecture/06-runtime-view.md#search-available-rooms) |
+| AVAILABILITY-STORY-001-S3 | AVAILABILITY-STORY-001 | [Chapter 1](../architecture/01-introduction-and-goals.md#requirements-overview), [Chapter 6](../architecture/06-runtime-view.md#search-available-rooms), [Chapter 11](../architecture/11-risks-and-technical-debts.md) |
+| AVAILABILITY-FE-001.1-S1 | AVAILABILITY-FE-001.1 | [Chapter 3](../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes), [Chapter 10](../architecture/10-quality-requirements.md#quality-scenarios) |
+| AVAILABILITY-FE-001.1-S2 | AVAILABILITY-FE-001.1 | [Chapter 3](../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes), [Chapter 10](../architecture/10-quality-requirements.md#quality-scenarios) |
+| AVAILABILITY-BE-001.1-S1 | AVAILABILITY-BE-001.1 | [Chapter 5](../architecture/05-building-block-view.md#components), [Chapter 8](../architecture/08-cross-cutting-concepts.md#input-validation) |
+| AVAILABILITY-BE-001.1-S2 | AVAILABILITY-BE-001.1 | [Chapter 5](../architecture/05-building-block-view.md#components), [Chapter 8](../architecture/08-cross-cutting-concepts.md#input-validation) |
+| AVAILABILITY-INFRA-001.1-S1 | AVAILABILITY-INFRA-001.1 | [Chapter 7](../architecture/07-deployment-view.md#planned-deployment-architecture) |
+| AVAILABILITY-INFRA-001.2-S1 | AVAILABILITY-INFRA-001.2 | [Chapter 7](../architecture/07-deployment-view.md#docker-host), [Chapter 8](../architecture/08-cross-cutting-concepts.md#configuration) |
+| AVAILABILITY-INFRA-001.3-S1 | AVAILABILITY-INFRA-001.3 | [Chapter 8](../architecture/08-cross-cutting-concepts.md#logging), [Chapter 8](../architecture/08-cross-cutting-concepts.md#error-handling) |
+| AVAILABILITY-INFRA-001.4-S1 | AVAILABILITY-INFRA-001.4 | [Chapter 7](../architecture/07-deployment-view.md#planned-deployment-architecture), [Dockerfile](../../Dockerfile) |
+| AVAILABILITY-INFRA-001.4-S2 | AVAILABILITY-INFRA-001.4 | [Chapter 7](../architecture/07-deployment-view.md#planned-deployment-architecture), [requirements.txt](../../requirements.txt) |
+| AVAILABILITY-INFRA-001.4-S3 | AVAILABILITY-INFRA-001.4 | [Chapter 7](../architecture/07-deployment-view.md#planned-deployment-architecture), [Dockerfile](../../Dockerfile) |
+| AVAILABILITY-INFRA-001.4-S4 | AVAILABILITY-INFRA-001.4 | [Chapter 7](../architecture/07-deployment-view.md#planned-deployment-architecture), [Dockerfile](../../Dockerfile) |
