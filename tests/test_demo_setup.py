@@ -39,3 +39,36 @@ def test_infra_story_001_s1_seed_initial_rooms(tmp_path):
         )
     finally:
         connection.close()
+
+
+def test_infra_story_001_s1_repeated_seed_preserves_data(tmp_path, monkeypatch):
+    """INFRA-STORY-001-S1: Repeated setup preserves existing booking data."""
+    from cqrs_booking.seed import main
+
+    # GIVEN: Initialized rooms and an existing reservation and projection.
+    database = tmp_path / "booking.db"
+    monkeypatch.setenv("DATABASE_PATH", str(database))
+    main()
+    connection = sqlite3.connect(database)
+    try:
+        connection.execute("INSERT INTO rooms (name) VALUES (?)", ("C",))
+        connection.execute(
+            "INSERT INTO reservations "
+            "(room_name, arrival, departure, client_id) VALUES (?, ?, ?, ?)",
+            ("A", "2027-06-20", "2027-06-25", "C123"),
+        )
+        connection.execute(
+            "INSERT INTO availability "
+            "(room_name, arrival, departure) VALUES (?, ?, ?)",
+            ("A", "2027-06-20", "2027-06-25"),
+        )
+        connection.commit()
+        before = tuple(connection.iterdump())
+
+        # WHEN: Initial room setup runs again.
+        main()
+
+        # THEN: All rooms, reservations and projection data remain unchanged.
+        assert tuple(connection.iterdump()) == before
+    finally:
+        connection.close()
