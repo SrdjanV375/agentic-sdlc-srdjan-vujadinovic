@@ -137,6 +137,73 @@ def test_reservation_filter_story_001_s1_filter_reservations_by_room(tmp_path):
     assert after == before
 
 
+def test_reservation_filter_story_001_s3_empty_filtered_register_and_all_rooms_roundtrip(  # noqa: E501
+    tmp_path, monkeypatch
+):
+    """RESERVATION-FILTER-STORY-001-S3: Empty filtered register; All rooms shows booking."""  # noqa: E501
+    # GIVEN: Rooms A and B exist; a real booking for A is created through the
+    # HTTP route and booking service using an isolated SQLite database.
+    database = tmp_path / "booking.db"
+    monkeypatch.setenv("DATABASE_PATH", str(database))
+    app = create_app_from_env()
+    client = app.test_client()
+
+    with closing(sqlite3.connect(database)) as connection:
+        connection.execute("INSERT INTO rooms(name) VALUES ('A')")
+        connection.execute("INSERT INTO rooms(name) VALUES ('B')")
+        connection.commit()
+
+    booked = client.post(
+        "/book",
+        data={
+            "room": "A",
+            "arrival": "2027-06-20",
+            "departure": "2027-06-25",
+            "client_identifier": "C123",
+        },
+    )
+    assert "Booking Confirmed" in booked.get_data(
+        as_text=True
+    ), "Precondition failed: booking for room A was not confirmed"
+
+    # Snapshot state after booking, before any register requests.
+    with closing(sqlite3.connect(database)) as connection:
+        state_after_booking = tuple(connection.iterdump())
+
+    # WHEN: The user selects room B in the register.
+    response_b = client.get("/reservations?room=B")
+
+    # THEN: The page returns 200 and shows a clear empty state.
+    assert response_b.status_code == 200
+    body_b = response_b.get_data(as_text=True)
+    assert "No reservations" in body_b, "Expected empty-state text for room B"
+
+    # THEN: Room A's reservation data does not appear.
+    assert "2027-06-20" not in body_b
+    assert "2027-06-25" not in body_b
+    assert "C123" not in body_b
+
+    # THEN: Stored data is unchanged by the filtered register request.
+    with closing(sqlite3.connect(database)) as connection:
+        after_b_request = tuple(connection.iterdump())
+    assert after_b_request == state_after_booking
+
+    # WHEN: The user returns to All rooms (no filter).
+    response_all = client.get("/reservations")
+
+    # THEN: Room A's reservation appears in the unfiltered register.
+    assert response_all.status_code == 200
+    body_all = response_all.get_data(as_text=True)
+    assert "2027-06-20" in body_all
+    assert "2027-06-25" in body_all
+    assert "C123" in body_all
+
+    # THEN: Stored data is unchanged by the unfiltered register request.
+    with closing(sqlite3.connect(database)) as connection:
+        after_all_request = tuple(connection.iterdump())
+    assert after_all_request == state_after_booking
+
+
 def test_reservation_filter_story_001_s2_register_filters_by_room_and_shows_selector(
     tmp_path, monkeypatch
 ):
