@@ -898,3 +898,94 @@ def test_booking_fe_001_1_s1_valid_booking_submission():
             os.environ["DATABASE_PATH"] = original_path
         if os.path.exists(tmp_path):
             os.unlink(tmp_path)
+
+
+def test_booking_fe_001_1_s2_invalid_dates_show_error_no_booking():
+    """BOOKING-FE-001.1-S2: Invalid dates show error, no booking created.
+
+    GIVEN: The booking form is accessible.
+           Room A exists and the client identifier is valid.
+           Capture reservation and availability data before submission.
+
+    WHEN: Submit POST /book with arrival 2027-06-17 and departure 2027-06-15
+          (arrival is after departure).
+
+    THEN: The HTML response explains that arrival must be before departure.
+          No successful booking confirmation is displayed.
+          No reservation is created.
+          Reservation and availability data remain unchanged.
+    """
+    import tempfile
+
+    from cqrs_booking.app import create_app_from_env
+
+    # Use a temporary database to avoid conflicts
+    with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as tmp:
+        tmp_path = tmp.name
+
+    import os
+
+    original_path = os.environ.get("DATABASE_PATH")
+    os.environ["DATABASE_PATH"] = tmp_path
+
+    try:
+        app = create_app_from_env()
+        client = app.test_client()
+
+        # Seed room A before testing
+        conn = sqlite3.connect(tmp_path)
+        conn.execute("INSERT INTO rooms(name) VALUES (?)", ("A",))
+        conn.commit()
+        conn.close()
+
+        # Capture initial state
+        conn = sqlite3.connect(tmp_path)
+        reservations_before = conn.execute(
+            "SELECT COUNT(*) FROM reservations"
+        ).fetchone()[0]
+        availability_before = conn.execute(
+            "SELECT COUNT(*) FROM availability"
+        ).fetchone()[0]
+        conn.close()
+
+        # WHEN: Invalid dates (arrival after departure) are submitted.
+        response = client.post(
+            "/book",
+            data={
+                "room": "A",
+                "arrival": "2027-06-17",
+                "departure": "2027-06-15",
+                "client_identifier": "C123",
+            },
+        )
+
+        # THEN: Booking fails with error message.
+        assert response.status_code == 200
+        body = response.data.decode()
+        assert "Booking Failed" in body
+        assert "Arrival must be before departure" in body
+        assert "Booking Confirmed" not in body
+
+        # THEN: No reservation or availability entry was created.
+        conn = sqlite3.connect(tmp_path)
+        reservations_after = conn.execute(
+            "SELECT COUNT(*) FROM reservations"
+        ).fetchone()[0]
+        availability_after = conn.execute(
+            "SELECT COUNT(*) FROM availability"
+        ).fetchone()[0]
+        conn.close()
+
+        assert (
+            reservations_after == reservations_before
+        ), "No reservation should be created"
+        assert (
+            availability_after == availability_before
+        ), "No availability entry should be created"
+    finally:
+        if original_path is None:
+            os.environ.pop("DATABASE_PATH", None)
+        else:
+            os.environ["DATABASE_PATH"] = original_path
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
