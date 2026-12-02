@@ -1,0 +1,19 @@
+"""Read-only queries for the local room and reservation overview."""
+
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+
+
+class OverviewQueries:
+    """Use a read-only connection; never create or modify booking data."""
+
+    def __init__(self, database_path: str):
+        self.database_uri = Path(database_path).resolve().as_uri() + "?mode=ro"
+
+    def rooms(self) -> list[str]:
+        with closing(sqlite3.connect(self.database_uri, uri=True)) as connection:
+            return [
+                row[0]
+                for row in connection.execute("SELECT name FROM rooms ORDER BY name")
+            ]

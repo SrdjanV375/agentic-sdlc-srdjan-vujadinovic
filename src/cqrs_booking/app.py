@@ -4,12 +4,13 @@ import logging
 import os
 import sqlite3
 
-from flask import Flask, render_template_string, request
+from flask import Flask, render_template, render_template_string, request
 
 from cqrs_booking.availability import QueryService, ReadRegistry, ValidationError
 from cqrs_booking.booking import (
     create_command_service,
 )
+from cqrs_booking.overview import OverviewQueries
 
 _logger = logging.getLogger(__name__)
 
@@ -100,6 +101,11 @@ def create_app(query_service: QueryService) -> Flask:
     without touching SQLite.
     """
     app = Flask(__name__)
+
+    @app.route("/rooms")
+    def rooms():
+        queries = OverviewQueries(os.environ.get("DATABASE_PATH", "booking.db"))
+        return render_template("rooms.html", rooms=queries.rooms())
 
     @app.route("/availability")
     def availability():
