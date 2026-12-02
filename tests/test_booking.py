@@ -1369,3 +1369,120 @@ def test_booking_story_001_s2_overlapping_booking_rejected():
             os.environ["DATABASE_PATH"] = original_path
         if os.path.exists(tmp_path):
             os.unlink(tmp_path)
+
+
+def test_booking_story_001_s3_booking_on_departure_date():
+    """BOOKING-STORY-001-S3: Booking starting on previous departure date.
+
+    GIVEN: Room A is reserved from 2027-06-10 to 2027-06-15 and has no
+           other conflicting reservations.
+           Client C789 submits a booking for A from 2027-06-15 to 2027-06-18.
+
+    WHEN: Submit POST /book with arrival on previous departure date.
+
+    THEN: A reservation is created for Room A, client C789, 2027-06-15 to 2027-06-18.
+          The availability read projection is updated.
+          The Web Interface displays a booking confirmation.
+    """
+    import tempfile
+
+    from cqrs_booking.app import create_app_from_env
+
+    # Use a temporary database to avoid conflicts
+    with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as tmp:
+        tmp_path = tmp.name
+
+    import os
+
+    original_path = os.environ.get("DATABASE_PATH")
+    os.environ["DATABASE_PATH"] = tmp_path
+
+    try:
+        app = create_app_from_env()
+        client = app.test_client()
+
+        # Seed room A and pre-existing reservation for 2027-06-10 to 2027-06-15
+        conn = sqlite3.connect(tmp_path)
+        conn.execute("INSERT INTO rooms(name) VALUES (?)", ("A",))
+        conn.execute(
+            "INSERT INTO reservations "
+            "(room_name, arrival, departure, client_id) VALUES (?, ?, ?, ?)",
+            ("A", "2027-06-10", "2027-06-15", "C123"),
+        )
+        conn.execute(
+            "INSERT INTO availability(room_name, arrival, departure) VALUES (?, ?, ?)",
+            ("A", "2027-06-10", "2027-06-15"),
+        )
+        conn.commit()
+
+        # Capture initial state
+        reservations_before = conn.execute(
+            "SELECT COUNT(*) FROM reservations"
+        ).fetchone()[0]
+        availability_before = conn.execute(
+            "SELECT COUNT(*) FROM availability"
+        ).fetchone()[0]
+        conn.close()
+
+        # WHEN: Submit booking starting on the previous departure date.
+        booking_response = client.post(
+            "/book",
+            data={
+                "room": "A",
+                "arrival": "2027-06-15",
+                "departure": "2027-06-18",
+                "client_identifier": "C789",
+            },
+        )
+
+        # THEN: Booking confirmation is displayed with correct details.
+        assert booking_response.status_code == 200
+        body = booking_response.data.decode()
+        assert "Booking Confirmed" in body
+        assert "<li>Room: A</li>" in body
+        assert "<li>Arrival: 2027-06-15</li>" in body
+        assert "<li>Departure: 2027-06-18</li>" in body
+        assert "<li>Client ID: C789</li>" in body
+
+        # THEN: Verify original reservation unchanged and new reservation created.
+        conn = sqlite3.connect(tmp_path)
+
+        # Check original reservation is still there
+        cursor = conn.execute(
+            "SELECT room_name, arrival, departure, client_id FROM reservations "
+            "WHERE client_id = 'C123'"
+        )
+        original = cursor.fetchone()
+        assert original == ("A", "2027-06-10", "2027-06-15", "C123")
+
+        # Check new reservation was created
+        cursor = conn.execute(
+            "SELECT room_name, arrival, departure, client_id FROM reservations "
+            "WHERE client_id = 'C789'"
+        )
+        new = cursor.fetchone()
+        assert new == ("A", "2027-06-15", "2027-06-18", "C789")
+
+        # Verify counts
+        reservations_after = conn.execute(
+            "SELECT COUNT(*) FROM reservations"
+        ).fetchone()[0]
+        availability_after = conn.execute(
+            "SELECT COUNT(*) FROM availability"
+        ).fetchone()[0]
+
+        conn.close()
+
+        assert (
+            reservations_after == reservations_before + 1
+        ), "One new reservation should be created"
+        assert (
+            availability_after == availability_before + 1
+        ), "One new availability entry should be created"
+    finally:
+        if original_path is None:
+            os.environ.pop("DATABASE_PATH", None)
+        else:
+            os.environ["DATABASE_PATH"] = original_path
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
