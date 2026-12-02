@@ -30,7 +30,7 @@ No external service integrations are planned.
 - **HTTP GET** `/availability` — Renders HTML form and displays available rooms for given dates
 - **HTTP GET** `/booking` — Renders the booking form
 - **HTTP GET** `/rooms` — Read-only room inventory
-- **HTTP GET** `/reservations` — Local read-only reservation register
+- **HTTP GET** `/reservations` — Local read-only reservation register; accepts optional `room` query parameter to filter by room name
 - **HTTP POST** `/book` — Processes booking submission and displays outcome
 
 Flask renders HTML pages and forms, consistent with ADR-001.

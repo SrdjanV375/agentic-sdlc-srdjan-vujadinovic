@@ -44,7 +44,10 @@ The command and query paths are strictly separated per CQRS. ReadRegistry update
 
 `OverviewQueries` is an additional query component used by GET `/rooms` and
 `/reservations`. It reads existing room/reservation tables through short-lived
-read-only SQLite connections. It does not use or invoke command operations.
+read-only SQLite connections. Its `reservations(room=None)` method accepts an
+optional room name and applies a bound SQL `WHERE` clause when provided, enabling
+the reservation-filter feature without changing any command or write path. It does
+not use or invoke command operations.
 The original C4 diagrams describe the core search/booking flows; this Module 6
 inspection extension adds no container, database or external service.
 Shared Jinja templates and local CSS provide navigation and responsive presentation.

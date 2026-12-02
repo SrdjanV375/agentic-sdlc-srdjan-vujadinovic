@@ -20,7 +20,7 @@ The Web Interface supports both domains via HTTP routes ([Chapter 3](../architec
 | 4 | INFRA-STORY-002 | AS A developer I WANT SQLite data on a persistent Docker volume SO THAT replacing the application container does not lose reservation and availability data. | No (Supporting) | Proposed — pending review | INFRA-STORY-001 |
 | 5 | INFRA-STORY-003 | AS A developer I WANT high-level operation outcomes logged without client identifiers or booking details SO THAT I can diagnose failures while protecting user privacy. | No (Supporting) | Proposed — pending review | INFRA-STORY-001 |
 | 6 | OVERVIEW-STORY-001 | AS A local application user I WANT to inspect rooms and reservations SO THAT I can see who booked each stay. | No (Supporting) | Requested extension — not instructor-reviewed | AVAILABILITY-STORY-001, BOOKING-STORY-001, INFRA-STORY-001 |
-| 7 | RESERVATION-FILTER-STORY-001 | AS A local application user I WANT to filter reservations by room SO THAT I can inspect its stays. | No (Supporting) | Owner-approved for implementation | OVERVIEW-STORY-001 |
+| 7 | RESERVATION-FILTER-STORY-001 | AS A local application user I WANT to filter reservations by room SO THAT I can inspect its stays. | No (Supporting) | Owner-approved for implementation — Verified | OVERVIEW-STORY-001 |
 
 **Implementation order note:** Establish the Docker test environment (AVAILABILITY-INFRA-001.4) first. Follow INFRA → BE → FE → E2E for applicable scenario work. Runtime acceptance checks exercise application behavior and require that behavior to exist. Business priority is distinct from implementation dependencies; this note does not claim a different historical execution order.
 
@@ -74,7 +74,7 @@ This 28.6% Core ratio exceeds the course's approximate 20% target because the ar
 | BOOKING-STORY-001 | BOOKING | Verified | Verified | Verified | Verified |
 | INFRA-STORY-003 | INFRA | Verified | N/A | N/A | N/A |
 | OVERVIEW-STORY-001 | OVERVIEW | Verified (shared) | Verified | Verified | Verified |
-| RESERVATION-FILTER-STORY-001 | OVERVIEW | Shared existing deployment | Not implemented | Not implemented | Not implemented |
+| RESERVATION-FILTER-STORY-001 | OVERVIEW | Verified (shared) | Verified | Verified | Verified |
 
 **Historical implementation evidence at commit 9eb8bf2 (per supplied verification):**
 - Container suite: 36 passed, 6 skipped.
@@ -187,9 +187,33 @@ for earlier tests added against existing Booking behavior; see
 ## Orchestrator implementation queue
 
 The six existing parent stories are verified at the recorded baseline above.
-The new [reservation-filter story](reservation-filter.md) is owner-approved but
-**Not implemented**. It is the only pending implementation, priority 7, after
-OVERVIEW-STORY-001. Its three scenarios are S1 (BE), S2 (FE/integration), and S3
-(E2E), reusing verified local Docker infrastructure. The inventory now has 42
-explicit scenario IDs; this does not mean 42 test functions. Mark this queue empty
-only after the orchestrator has verified the new story and its CI results.
+The [reservation-filter story](reservation-filter.md) was owner-approved and
+is now **Verified**. The orchestrator implementation loop completed on
+2026-12-02 with all three scenarios GREEN and CI passing for each commit.
+The inventory now has 42 explicit scenario IDs. The queue is empty.
+
+See [orchestrator run log](../orchestrator/run-log.md) for RED/GREEN evidence,
+commit SHAs, CI URLs, and test counts. See
+[orchestrator README](../orchestrator/README.md) for dry-run and run usage.
+
+
+## Verification at 83f6e77
+
+The following results refer to commit
+`83f6e777cb04be95f56369173c4a2ddfb2fc13fd`, verified on 2026-12-02.
+They are a recorded baseline, not a claim about future revisions.
+
+- Full Ubuntu host suite: **51 passed, 0 skipped, 0 failed**. This includes
+  all nine tests that start Docker containers.
+- Ordinary Docker test container: **44 passed, 7 skipped, 0 failed**.
+  The seven runtime tests require host Docker access; skips are not passes.
+- [Application CI](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/actions/runs/46992873211):
+  success.
+
+### Reservation-filter development evidence
+
+| Scenario | Observed initial result | GREEN implementation commit |
+|---|---|---|
+| RESERVATION-FILTER-STORY-001-S1 | TypeError: unexpected keyword argument 'room' | `abf23e6` |
+| RESERVATION-FILTER-STORY-001-S2 | AssertionError: B's reservation appeared in A-filtered response | `b4255d6` |
+| RESERVATION-FILTER-STORY-001-S3 | Already GREEN (covered by S1+S2) | `83f6e77` |

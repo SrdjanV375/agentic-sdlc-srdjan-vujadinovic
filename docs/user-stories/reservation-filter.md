@@ -6,7 +6,7 @@ SO THAT I can inspect that room's stays.
 
 - Priority: Supporting, project-owner requested extension.
 - Requirements: Approved by project owner for implementation; not instructor-reviewed.
-- Implementation: Not implemented.
+- Implementation: Verified.
 - Dependencies: OVERVIEW-STORY-001 and the existing local Docker deployment.
 - Architecture: [interfaces](../architecture/03-context-and-scope.md) and
   [components](../architecture/05-building-block-view.md).
@@ -56,3 +56,30 @@ Existing reservation tests and unfiltered output must continue to pass.
 Client identifiers remain caller-supplied; no access-control changes are included.
 An unmatched filter returns an empty register, never a SQL error or an unfiltered
 fallback. Do not add extra features or mark completion before verification.
+
+## Shared infrastructure
+
+This story reuses the Docker deployment, SQLite volume, Flask application, Jinja
+templates, and CSS from OVERVIEW-STORY-001. No new service, database table,
+authentication or seeded room was added.
+
+## Implementation evidence
+
+Orchestrated via story-orchestrator on 2026-12-02. See
+[orchestrator run log](../orchestrator/run-log.md) for full RED/GREEN evidence,
+commit SHAs and CI URLs.
+
+| Scenario | Observed initial result | GREEN commit |
+|----------|------------------------|--------------|
+| RESERVATION-FILTER-STORY-001-S1 | TypeError: unexpected keyword argument 'room' | `abf23e6` |
+| RESERVATION-FILTER-STORY-001-S2 | AssertionError: B's reservation appeared in filtered response | `b4255d6` |
+| RESERVATION-FILTER-STORY-001-S3 | Already GREEN (covered by S1+S2 implementation) | `83f6e77` |
+
+**Post-implementation verification at commit `83f6e777cb04be95f56369173c4a2ddfb2fc13fd`:**
+
+- Full host suite: **51 passed, 0 skipped, 0 failed**
+  (42 non-Docker + 9 Docker-runtime tests).
+- Container suite (kata-tests): **44 passed, 7 skipped, 0 failed**.
+  The 7 skips are pre-existing Docker-host-dependent infra tests.
+- [CI](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/actions/runs/46992873211):
+  success.
