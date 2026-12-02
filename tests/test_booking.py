@@ -1167,3 +1167,101 @@ def test_booking_fe_001_1_s4_empty_client_identifier_shows_error_no_booking():
             os.environ["DATABASE_PATH"] = original_path
         if os.path.exists(tmp_path):
             os.unlink(tmp_path)
+
+
+def test_booking_story_001_s1_successful_booking_workflow():
+    """BOOKING-STORY-001-S1: Successful booking workflow end-to-end.
+
+    GIVEN: Room A exists and is available for 2027-06-20 to 2027-06-25.
+           Client identifier is C123.
+
+    WHEN: Open the booking form and submit the booking through POST /book.
+
+    THEN: HTML displays booking confirmation.
+          The reservations table contains the exact room, client and stay dates.
+          The availability projection contains the matching stay.
+          A subsequent availability request for overlapping dates excludes room A.
+    """
+    import tempfile
+
+    from cqrs_booking.app import create_app_from_env
+
+    # Use a temporary database to avoid conflicts
+    with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as tmp:
+        tmp_path = tmp.name
+
+    import os
+
+    original_path = os.environ.get("DATABASE_PATH")
+    os.environ["DATABASE_PATH"] = tmp_path
+
+    try:
+        app = create_app_from_env()
+        client = app.test_client()
+
+        # Seed room A before testing
+        conn = sqlite3.connect(tmp_path)
+        conn.execute("INSERT INTO rooms(name) VALUES (?)", ("A",))
+        conn.commit()
+        conn.close()
+
+        # WHEN: Submit booking for room A, 2027-06-20 to 2027-06-25.
+        booking_response = client.post(
+            "/book",
+            data={
+                "room": "A",
+                "arrival": "2027-06-20",
+                "departure": "2027-06-25",
+                "client_identifier": "C123",
+            },
+        )
+
+        # THEN: Booking confirmation is displayed.
+        assert booking_response.status_code == 200
+        body = booking_response.data.decode()
+        assert "Booking Confirmed" in body
+        assert "<li>Room: A</li>" in body
+        assert "<li>Arrival: 2027-06-20</li>" in body
+        assert "<li>Departure: 2027-06-25</li>" in body
+        assert "<li>Client ID: C123</li>" in body
+
+        # THEN: Reservations table contains the booking.
+        conn = sqlite3.connect(tmp_path)
+        cursor = conn.execute(
+            "SELECT room_name, arrival, departure, client_id FROM reservations"
+        )
+        reservations = cursor.fetchall()
+        assert len(reservations) == 1
+        assert reservations[0] == ("A", "2027-06-20", "2027-06-25", "C123")
+
+        # THEN: Availability projection contains the booking.
+        cursor = conn.execute("SELECT room_name, arrival, departure FROM availability")
+        availability = cursor.fetchall()
+        assert len(availability) == 1
+        assert availability[0] == ("A", "2027-06-20", "2027-06-25")
+
+        # THEN: Subsequent availability request for overlapping dates excludes room A.
+        conn.close()
+
+        # Search for overlapping dates: 2027-06-21 to 2027-06-23
+        availability_response = client.get(
+            "/availability",
+            query_string={
+                "arrival": "2027-06-21",
+                "departure": "2027-06-23",
+            },
+        )
+
+        assert availability_response.status_code == 200
+        avail_body = availability_response.data.decode()
+        assert (
+            "<li>A</li>" not in avail_body
+        ), "Room A should not be available for overlapping dates"
+        assert "No rooms available" in avail_body or "<ul>" not in avail_body
+    finally:
+        if original_path is None:
+            os.environ.pop("DATABASE_PATH", None)
+        else:
+            os.environ["DATABASE_PATH"] = original_path
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
