@@ -823,3 +823,78 @@ def test_booking_be_001_1_s5_empty_client_identifier_rejected_before_transaction
         assert count == 0, f"Expected 0 reservations, got {count}"
     finally:
         connection.close()
+
+
+def test_booking_fe_001_1_s1_valid_booking_submission():
+    """BOOKING-FE-001.1-S1: Valid booking submission returns confirmation.
+
+    GIVEN: The booking form is displayed.
+           All inputs (room, arrival, departure, client_identifier) are valid.
+           Room A exists; dates are valid.
+
+    WHEN: The user submits the booking form via POST to /book.
+
+    THEN: A booking confirmation page is displayed with the expected details.
+    """
+    import tempfile
+
+    from cqrs_booking.app import create_app_from_env
+
+    # Use a temporary database to avoid conflicts
+    with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as tmp:
+        tmp_path = tmp.name
+
+    import os
+
+    original_path = os.environ.get("DATABASE_PATH")
+    os.environ["DATABASE_PATH"] = tmp_path
+
+    try:
+        app = create_app_from_env()
+        client = app.test_client()
+
+        # Seed room A before testing
+        conn = sqlite3.connect(tmp_path)
+        conn.execute("INSERT INTO rooms(name) VALUES (?)", ("A",))
+        conn.commit()
+        conn.close()
+
+        # WHEN: GET /booking returns the booking form.
+        response = client.get("/booking")
+
+        # THEN: Form is present with all required inputs.
+        assert response.status_code == 200
+        body = response.data.decode()
+        assert '<form method="post" action="/book">' in body
+        assert 'name="room"' in body
+        assert 'name="arrival"' in body
+        assert 'name="departure"' in body
+        assert 'name="client_identifier"' in body
+
+        # WHEN: Valid booking data is submitted.
+        booking_response = client.post(
+            "/book",
+            data={
+                "room": "A",
+                "arrival": "2027-06-20",
+                "departure": "2027-06-25",
+                "client_identifier": "C123",
+            },
+        )
+
+        # THEN: Booking confirmation page is displayed with expected details.
+        assert booking_response.status_code == 200
+        confirm_body = booking_response.data.decode()
+        assert "Booking Confirmed" in confirm_body
+        assert "<li>Room: A</li>" in confirm_body
+        assert "<li>Arrival: 2027-06-20</li>" in confirm_body
+        assert "<li>Departure: 2027-06-25</li>" in confirm_body
+        assert "<li>Client ID: C123</li>" in confirm_body
+        assert '<a href="/booking">Make another booking</a>' in confirm_body
+    finally:
+        if original_path is None:
+            os.environ.pop("DATABASE_PATH", None)
+        else:
+            os.environ["DATABASE_PATH"] = original_path
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
