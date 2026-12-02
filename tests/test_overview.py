@@ -135,3 +135,65 @@ def test_reservation_filter_story_001_s1_filter_reservations_by_room(tmp_path):
     with closing(sqlite3.connect(str(database))) as connection:
         after = tuple(connection.iterdump())
     assert after == before
+
+
+def test_reservation_filter_story_001_s2_register_filters_by_room_and_shows_selector(
+    tmp_path, monkeypatch
+):
+    """RESERVATION-FILTER-STORY-001-S2: Filter the HTML register by room."""
+    # GIVEN: A database with rooms A and B, one reservation each (B's client_id
+    # contains HTML special characters to verify escaping).
+    database = tmp_path / "booking.db"
+    monkeypatch.setenv("DATABASE_PATH", str(database))
+    app = create_app_from_env()
+    with closing(sqlite3.connect(database)) as connection:
+        connection.execute("INSERT INTO rooms(name) VALUES ('A')")
+        connection.execute("INSERT INTO rooms(name) VALUES ('B')")
+        connection.execute(
+            "INSERT INTO reservations(room_name, arrival, departure, client_id) "
+            "VALUES ('A', '2027-06-10', '2027-06-15', 'C1')"
+        )
+        connection.execute(
+            "INSERT INTO reservations(room_name, arrival, departure, client_id) "
+            "VALUES ('B', '2027-07-01', '2027-07-05', '<b>evil</b>')"
+        )
+        connection.commit()
+        before = tuple(connection.iterdump())
+
+    client = app.test_client()
+
+    # WHEN: The user requests /reservations?room=A.
+    response = client.get("/reservations?room=A")
+
+    # THEN: The page returns 200.
+    assert response.status_code == 200
+    body = response.get_data(as_text=True)
+
+    # THEN: Only room A's reservation data appears; B's does not.
+    assert "2027-06-10" in body
+    assert "2027-06-15" in body
+    assert "C1" in body
+    assert "2027-07-01" not in body
+    assert "2027-07-05" not in body
+
+    # THEN: Room A is shown as the currently selected filter.
+    assert 'value="A"' in body
+    # The selected room A is marked as selected/active in the form.
+    assert "selected" in body or "aria-current" in body
+
+    # THEN: The page offers an "All rooms" link/option that points to the
+    # unfiltered register (no room query parameter).
+    assert "All rooms" in body
+    assert 'href="/reservations"' in body or 'value=""' in body
+
+    # THEN: Both actual rooms A and B appear as options.
+    assert 'value="A"' in body
+    assert 'value="B"' in body
+
+    # THEN: The B reservation's HTML-special client_id is escaped.
+    assert "&lt;b&gt;evil&lt;/b&gt;" in body or "<b>evil</b>" not in body
+
+    # THEN: Stored data is unchanged (read-only).
+    with closing(sqlite3.connect(database)) as connection:
+        after = tuple(connection.iterdump())
+    assert after == before

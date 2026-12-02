@@ -55,7 +55,20 @@ def create_app(query_service: QueryService) -> Flask:
 
     @app.route("/reservations")
     def reservations():
-        return overview_page("reservations")
+        room_filter = request.args.get("room") or None
+        queries = OverviewQueries(os.environ.get("DATABASE_PATH", "booking.db"))
+        try:
+            all_rooms = queries.rooms()
+            reservation_list = queries.reservations(room=room_filter)
+        except sqlite3.Error:
+            _logger.error("overview query failure", exc_info=False)
+            return render_template("overview_error.html"), 503
+        return render_template(
+            "reservations.html",
+            reservations=reservation_list,
+            rooms=all_rooms,
+            selected_room=room_filter,
+        )
 
     @app.route("/availability")
     def availability():

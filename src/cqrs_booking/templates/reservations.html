@@ -2,7 +2,22 @@
 {% block title %}Reservations · CQRS Booking{% endblock %}
 {% block content %}
 <section class="intro heading-row"><div><p class="eyebrow">THE STAY REGISTER</p><h1>Reservations</h1><p>Who is staying, in which room, and when.</p></div><a class="button" href="/booking">New booking +</a></section>
-<section class="card register"><div class="register-heading"><h2>All reservations</h2><span class="count">{{ reservations|length }} total</span></div>
+<section class="card register">
+  <div class="register-heading">
+    <h2>{% if selected_room %}Room {{ selected_room }} reservations{% else %}All reservations{% endif %}</h2>
+    <span class="count">{{ reservations|length }} total</span>
+  </div>
+  <form class="room-filter" method="get" action="/reservations">
+    <label for="room-select">Filter by room:</label>
+    <select id="room-select" name="room" onchange="this.form.submit()">
+      <option value="" {% if not selected_room %}selected{% endif %}>All rooms</option>
+      {% for room in rooms %}
+      <option value="{{ room }}" {% if room == selected_room %}selected{% endif %}>{{ room }}</option>
+      {% endfor %}
+    </select>
+    <noscript><button type="submit">Go</button></noscript>
+    {% if not selected_room %}<a href="/reservations" aria-current="page">All rooms</a>{% else %}<a href="/reservations">All rooms</a>{% endif %}
+  </form>
 {% if reservations %}<div class="table-scroll"><table>
   <caption class="sr-only">Reservations ordered by arrival date and reference</caption>
   <thead><tr><th scope="col">Reference</th><th scope="col">Room</th><th scope="col">Client identifier</th><th scope="col">Arrival</th><th scope="col">Departure</th></tr></thead>
