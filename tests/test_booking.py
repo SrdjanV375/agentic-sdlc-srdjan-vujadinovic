@@ -989,3 +989,93 @@ def test_booking_fe_001_1_s2_invalid_dates_show_error_no_booking():
             os.environ["DATABASE_PATH"] = original_path
         if os.path.exists(tmp_path):
             os.unlink(tmp_path)
+
+
+def test_booking_fe_001_1_s3_unknown_room_shows_error_no_booking():
+    """BOOKING-FE-001.1-S3: Unknown room shows error, no booking created.
+
+    GIVEN: The booking form is accessible.
+           Room A exists; requested room UNKNOWN does not.
+           Dates and client identifier are valid.
+
+    WHEN: Submit POST /book with unknown room name.
+
+    THEN: HTML explains that the room was not found.
+          No booking confirmation is displayed.
+          No reservation is created.
+          Reservation and availability data remain unchanged.
+    """
+    import tempfile
+
+    from cqrs_booking.app import create_app_from_env
+
+    # Use a temporary database to avoid conflicts
+    with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as tmp:
+        tmp_path = tmp.name
+
+    import os
+
+    original_path = os.environ.get("DATABASE_PATH")
+    os.environ["DATABASE_PATH"] = tmp_path
+
+    try:
+        app = create_app_from_env()
+        client = app.test_client()
+
+        # Seed room A before testing
+        conn = sqlite3.connect(tmp_path)
+        conn.execute("INSERT INTO rooms(name) VALUES (?)", ("A",))
+        conn.commit()
+        conn.close()
+
+        # Capture initial state
+        conn = sqlite3.connect(tmp_path)
+        reservations_before = conn.execute(
+            "SELECT COUNT(*) FROM reservations"
+        ).fetchone()[0]
+        availability_before = conn.execute(
+            "SELECT COUNT(*) FROM availability"
+        ).fetchone()[0]
+        conn.close()
+
+        # WHEN: Request for unknown room with valid dates.
+        response = client.post(
+            "/book",
+            data={
+                "room": "UNKNOWN",
+                "arrival": "2027-06-20",
+                "departure": "2027-06-25",
+                "client_identifier": "C123",
+            },
+        )
+
+        # THEN: Booking fails with room not found error.
+        assert response.status_code == 200
+        body = response.data.decode()
+        assert "Booking Failed" in body
+        assert "Room not found" in body
+        assert "Booking Confirmed" not in body
+
+        # THEN: No reservation or availability entry was created.
+        conn = sqlite3.connect(tmp_path)
+        reservations_after = conn.execute(
+            "SELECT COUNT(*) FROM reservations"
+        ).fetchone()[0]
+        availability_after = conn.execute(
+            "SELECT COUNT(*) FROM availability"
+        ).fetchone()[0]
+        conn.close()
+
+        assert (
+            reservations_after == reservations_before
+        ), "No reservation should be created"
+        assert (
+            availability_after == availability_before
+        ), "No availability entry should be created"
+    finally:
+        if original_path is None:
+            os.environ.pop("DATABASE_PATH", None)
+        else:
+            os.environ["DATABASE_PATH"] = original_path
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
