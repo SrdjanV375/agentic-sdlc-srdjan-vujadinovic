@@ -25,16 +25,29 @@ Navigation includes all 12 architecture chapters and all three story bundles.
 ## GitHub Pages
 
 In repository **Settings → Pages → Build and deployment**, select **GitHub Actions**.
-The Documentation workflow builds on pushes to `main` and `feature/final-project`,
-on pull requests to `main`, and on manual dispatch. Only a successful run on `main`
-deploys to the `github-pages` environment. Feature-branch builds validate the site
-without replacing the published main-branch documentation.
+The Documentation workflow reacts to README, documentation and its own workflow
+changes on `main` and `feature/final-project`, to matching pull requests targeting
+`main`, and to manual dispatch. Both named branches can deploy after a successful
+build. Pull requests never deploy.
 
-After the documentation change is reviewed and merged, inspect that workflow's
-deployment URL. The intended URL is
+During Module 6 review the project branch publishes the review documentation at
 <https://srdjanv375.github.io/agentic-sdlc-srdjan-vujadinovic/>.
-A local build does not mean the site has been deployed. If Pages is not enabled,
-enable it and rerun the failed deployment or dispatch the workflow on `main`.
+This is one shared site: the latest successful deployment replaces the previous
+version. The deployed `build-revision.txt` records the source commit.
+
+The `github-pages` environment must allow deployment from the project branch.
+When selected-branch policies are enabled, add `feature/final-project` alongside
+`main` without removing other protection rules. Required reviewers, if configured,
+must approve the deployment in GitHub Actions.
+
+After the project is merged, remove `feature/final-project` from the workflow's
+push branches, deployment condition and environment branch policy, leaving `main`
+as the publication source. No merge is required for the initial review website.
+
+Inspect the Documentation workflow's deploy job and open its environment URL.
+A successful build alone does not establish publication. Verify that the public
+`build-revision.txt` matches the intended commit and that the overview, architecture
+chapters, diagrams and story pages load.
 
 Application CI is separate and remains enabled for every push. The documentation
 workflow grants deployment permissions only to its deployment job.

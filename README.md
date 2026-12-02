@@ -50,6 +50,52 @@ Stopping or restarting preserves data. `start.sh` refuses to overwrite an existi
 container. See the [run guide](docs/running.md) for fresh demos, configuration,
 container replacement and backup.
 
+## Direct Docker startup
+
+As an alternative to `start.sh`, run these commands from the repository root.
+Use an unused container name and an available host port. This example uses port
+5002 and its own persistent volume:
+
+```bash
+docker build -t cqrs-booking .
+docker volume create cqrs-booking-manual-data
+docker run --rm \
+  -v cqrs-booking-manual-data:/data \
+  -e DATABASE_PATH=/data/booking.db \
+  cqrs-booking python -m cqrs_booking.seed
+docker run -d --name cqrs-booking-manual \
+  -p 127.0.0.1:5002:5000 \
+  -v cqrs-booking-manual-data:/data \
+  -e DATABASE_PATH=/data/booking.db \
+  cqrs-booking python -m cqrs_booking
+```
+
+Once HTTP is ready, open <http://localhost:5002/availability> and
+<http://localhost:5002/booking>. Stop with `docker stop cqrs-booking-manual`
+and resume with `docker start cqrs-booking-manual`. The volume preserves data.
+
+## Project structure
+
+```text
+.github/workflows/       Application CI and documentation deployment
+.kiro/agents/            Agent configurations and prompts
+docs/
+  architecture/         All 12 arc42 chapters and diagrams
+  user-stories/         Story inventory and scenario bundles
+  conf.py               Sphinx configuration
+  index.rst             Documentation navigation
+  running.md            Startup, demonstration and persistence
+  testing.md            Container and host test instructions
+  documentation.md      Documentation build and publication
+src/cqrs_booking/       Flask application, CQRS services and initial data
+tests/                  Scenario and infrastructure tests
+scripts/hooks/          Repository validation hooks
+Dockerfile              Application and test image
+start.sh                Build, seed and start the application
+requirements.txt        Application and test dependencies
+LICENSE                 MIT license
+```
+
 ## Build and test
 
 ```bash
@@ -93,9 +139,10 @@ python3 -m venv .venv-docs
 ```
 
 Open <http://localhost:8000>. See [documentation publishing](docs/documentation.md).
-The intended [GitHub Pages site](https://srdjanv375.github.io/agentic-sdlc-srdjan-vujadinovic/)
-becomes available after Pages is enabled and its deployment succeeds; its existence
-is not implied by a successful local build.
+[Read the Sphinx documentation](https://srdjanv375.github.io/agentic-sdlc-srdjan-vujadinovic/).
+During Module 6 review, successful pushes to `feature/final-project` can publish
+the site before merge. Successful pushes to `main` can also publish it; pull
+requests only build it. Availability requires a successful Pages deployment.
 
 ## Delivery workflow and license
 
