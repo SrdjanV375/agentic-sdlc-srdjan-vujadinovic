@@ -1,4 +1,4 @@
-# CQRS Booking â€” Story Inventory
+# CQRS Booking — Story Inventory
 
 ## Domains and Architecture References
 
@@ -16,13 +16,12 @@ The Web Interface supports both domains via HTTP routes ([Chapter 3](../architec
 |-------------------|----------|------------|------|---------------|--------------|
 | 1 | AVAILABILITY-STORY-001 | AS A Hotel User I WANT to find available rooms for my arrival and departure dates SO THAT I can choose a room for my stay. | Yes (Core) | Approved | None |
 | 2 | BOOKING-STORY-001 | AS A Hotel User I WANT to reserve an available room using my client identifier and stay dates SO THAT the room is reserved for my stay. | Yes (Core) | Approved | None |
-| 3 | INFRA-STORY-001 | AS A developer I WANT to run the application in a local Docker container SO THAT I can demonstrate the search and booking interfaces consistently. | No (Supporting) | Proposed â€” pending review | None |
-| 4 | INFRA-STORY-002 | AS A developer I WANT SQLite data on a persistent Docker volume SO THAT replacing the application container does not lose reservation and availability data. | No (Supporting) | Proposed â€” pending review | INFRA-STORY-001 |
-| 5 | INFRA-STORY-003 | AS A developer I WANT high-level operation outcomes logged without client identifiers or booking details SO THAT I can diagnose failures while protecting user privacy. | No (Supporting) | Proposed â€” pending review | INFRA-STORY-001 |
+| 3 | INFRA-STORY-001 | AS A developer I WANT to run the application in a local Docker container SO THAT I can demonstrate the search and booking interfaces consistently. | No (Supporting) | Proposed — pending review | None |
+| 4 | INFRA-STORY-002 | AS A developer I WANT SQLite data on a persistent Docker volume SO THAT replacing the application container does not lose reservation and availability data. | No (Supporting) | Proposed — pending review | INFRA-STORY-001 |
+| 5 | INFRA-STORY-003 | AS A developer I WANT high-level operation outcomes logged without client identifiers or booking details SO THAT I can diagnose failures while protecting user privacy. | No (Supporting) | Proposed — pending review | INFRA-STORY-001 |
+| 6 | OVERVIEW-STORY-001 | AS A local application user I WANT to inspect rooms and reservations SO THAT I can see who booked each stay. | No (Supporting) | Requested extension — not instructor-reviewed | AVAILABILITY-STORY-001, BOOKING-STORY-001, INFRA-STORY-001 |
 
-| 6 | OVERVIEW-STORY-001 | AS A local application user I WANT to inspect rooms and reservations SO THAT I can see who booked each stay. | No (Supporting) | Requested extension â€” not instructor-reviewed | AVAILABILITY-STORY-001, BOOKING-STORY-001, INFRA-STORY-001 |
-
-**Implementation order note:** Establish the Docker test environment (AVAILABILITY-INFRA-001.4) first. Follow INFRA â†’ BE â†’ FE â†’ E2E for applicable scenario work. Runtime acceptance checks exercise application behavior and require that behavior to exist. Business priority is distinct from implementation dependencies; this note does not claim a different historical execution order.
+**Implementation order note:** Establish the Docker test environment (AVAILABILITY-INFRA-001.4) first. Follow INFRA → BE → FE → E2E for applicable scenario work. Runtime acceptance checks exercise application behavior and require that behavior to exist. Business priority is distinct from implementation dependencies; this note does not claim a different historical execution order.
 
 **Pareto rationale:**
 
@@ -44,23 +43,25 @@ Supporting goals reference the existing Docker deployment, persistence and loggi
 
 **Ratio:** 2/6 = 33.3%.
 
-This 33.3% Core ratio exceeds the course's approximate 20% target because the architecture defines only two essential user workflows (FR1: search, FR2: book). The three Supporting stories represent operational requirements that were already present in the manual and agent bundles but now have explicit parent stories for organizational clarity. This reorganization adds no functionality, duplicate scenarios or new historical RED-GREEN cycles; it maps existing requirements to clearer documentation structure.
+This 33.3% Core ratio exceeds the course's approximate 20% target because the architecture defines only two essential user workflows (FR1: search, FR2: book). The three infrastructure Supporting stories represent operational requirements that were already present in the manual and agent bundles but now have explicit parent stories for organizational clarity. This reorganization adds no functionality, duplicate scenarios or new historical RED-GREEN cycles; it maps existing requirements to clearer documentation structure.
 
 ## Progress
 
 - Core story bundles reviewed and approved: 2/2
-- Supporting story documentation: 3 proposed, pending review
+- Supporting story documentation: 3 infrastructure bundles proposed, pending review;
+  1 overview extension requested by the project owner, not instructor-reviewed.
 - Requirements approval does not imply implementation completion.
 
 ### Bundle Documentation Status
 
 | Story ID | Status |
 |----------|--------|
-| INFRA-STORY-001 | Proposed â€” pending review |
-| INFRA-STORY-002 | Proposed â€” pending review |
+| INFRA-STORY-001 | Proposed — pending review |
+| INFRA-STORY-002 | Proposed — pending review |
 | AVAILABILITY-STORY-001 | Approved |
 | BOOKING-STORY-001 | Approved |
-| INFRA-STORY-003 | Proposed â€” pending review |
+| INFRA-STORY-003 | Proposed — pending review |
+| OVERVIEW-STORY-001 | Requested extension — not instructor-reviewed |
 
 ### Implementation Progress
 
@@ -71,8 +72,9 @@ This 33.3% Core ratio exceeds the course's approximate 20% target because the ar
 | AVAILABILITY-STORY-001 | AVAILABILITY | Verified | Verified | Verified | Verified |
 | BOOKING-STORY-001 | BOOKING | Verified | Verified | Verified | Verified |
 | INFRA-STORY-003 | INFRA | Verified | N/A | N/A | N/A |
+| OVERVIEW-STORY-001 | OVERVIEW | Verified (shared) | Verified | Verified | Verified |
 
-**Implementation evidence at commit 9eb8bf2 (per supplied verification):**
+**Historical implementation evidence at commit 9eb8bf2 (per supplied verification):**
 - Container suite: 36 passed, 6 skipped.
 - Docker-dependent host tests: 6 passed, 0 skipped.
 - AVAILABILITY-STORY-001 E2E and validation tests pass.
@@ -88,9 +90,9 @@ This infrastructure reorganization references existing scenarios by their exact 
 
 | Story ID | Type | Parent | Status | Referenced scenario IDs |
 |----------|------|--------|--------|-------------------------|
-| INFRA-STORY-001 | INFRA | N/A | Proposed â€” pending review | AVAILABILITY-INFRA-001.1-S1, BOOKING-INFRA-001.1-S1, BOOKING-INFRA-001.1-S2 |
-| INFRA-STORY-002 | INFRA | N/A | Proposed â€” pending review | AVAILABILITY-INFRA-001.2-S1, BOOKING-INFRA-001.2-S1 |
-| INFRA-STORY-003 | INFRA | N/A | Proposed â€” pending review | AVAILABILITY-INFRA-001.3-S1, BOOKING-INFRA-001.3-S1, BOOKING-INFRA-001.3-S2 |
+| INFRA-STORY-001 | INFRA | N/A | Proposed — pending review | AVAILABILITY-INFRA-001.1-S1, BOOKING-INFRA-001.1-S1, BOOKING-INFRA-001.1-S2 |
+| INFRA-STORY-002 | INFRA | N/A | Proposed — pending review | AVAILABILITY-INFRA-001.2-S1, BOOKING-INFRA-001.2-S1 |
+| INFRA-STORY-003 | INFRA | N/A | Proposed — pending review | AVAILABILITY-INFRA-001.3-S1, BOOKING-INFRA-001.3-S1, BOOKING-INFRA-001.3-S2 |
 
 ### Availability domain (manual bundle approved)
 
@@ -101,7 +103,6 @@ This infrastructure reorganization references existing scenarios by their exact 
 | AVAILABILITY-INFRA-001.1 | INFRA | AVAILABILITY-STORY-001 | Approved | AVAILABILITY-INFRA-001.1-S1 | tests/test_availability_infra.py |
 | AVAILABILITY-INFRA-001.2 | INFRA | AVAILABILITY-STORY-001 | Approved | AVAILABILITY-INFRA-001.2-S1 | tests/test_availability_infra.py |
 | AVAILABILITY-INFRA-001.3 | INFRA | AVAILABILITY-STORY-001 | Approved | AVAILABILITY-INFRA-001.3-S1 | tests/test_availability_infra.py |
-
 | AVAILABILITY-INFRA-001.4 | INFRA | AVAILABILITY-STORY-001 | Existing shared prerequisite | AVAILABILITY-INFRA-001.4-S1 through S4 | Docker verification commands in availability.md |
 
 ### Booking domain (agent bundle approved)
@@ -142,3 +143,40 @@ sub-story IDs are unchanged. Test functions and shared-layer responsibilities ar
 mapped in the overview bundle. Implementation is complete when the current
 checkout passes the recorded verification commands; instructor approval remains
 separate from implementation status.
+
+
+## Verification at e318abc
+
+The following results refer to commit
+`e318abc3b5bac0ac1914c4e62d71755a34031e19`, verified on 2026-12-02.
+They are a recorded baseline, not a claim about future revisions.
+
+- Full Ubuntu host suite: **48 passed, 0 skipped, 0 failed**. This includes
+  all seven tests that start Docker containers.
+- Ordinary Docker test container: **41 passed, 7 skipped, 0 failed**.
+  The seven runtime tests require host Docker access; skips are not passes.
+- [Application CI](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/actions/runs/46982583147): success.
+- [Documentation build and Pages deployment](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/actions/runs/46982583011): success.
+- A separate local HTTP demo verified search, booking, overlap rejection,
+  adjacent stays, input validation, escaped client identifiers, read-only room
+  and reservation views, CSS/navigation and exact data persistence after
+  container replacement. Its script and logs remain outside the repository.
+
+All six parent stories have implementation evidence. Documentation review
+status is tracked separately above. OVERVIEW reuses the existing Docker
+deployment; its layer responsibilities and test mappings are in
+[the overview bundle](overview.md#layer-responsibilities-and-shared-infrastructure).
+Use [the testing guide](../testing.md) to reproduce container and host checks.
+
+### Overview development evidence
+
+| Scenario | Observed initial failure | GREEN implementation commit |
+|---|---|---|
+| OVERVIEW-STORY-001-S1 | GET rooms returned 404 instead of 200 | `f5dd227` |
+| OVERVIEW-STORY-001-S2 | GET reservations returned 404 instead of 200 | `41d65bc` |
+| OVERVIEW-STORY-001-S3 | Query failure returned 500 instead of 503 | `37f95e6` |
+
+The subsequent UI refactor is `e318abc`. These observed RED/GREEN results
+apply to the overview scenarios. They do not establish test-first ordering
+for earlier tests added against existing Booking behavior; see
+[development process](../testing.md#development-process).
