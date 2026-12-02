@@ -37,3 +37,4 @@ Room availability and reservations for one hotel.
    user-stories/availability
    user-stories/booking
    user-stories/infrastructure
+   user-stories/overview
