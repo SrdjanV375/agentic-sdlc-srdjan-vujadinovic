@@ -4,6 +4,7 @@ import sqlite3
 from contextlib import closing
 
 from cqrs_booking.app import create_app_from_env
+from cqrs_booking.overview import OverviewQueries
 
 
 def test_overview_story_001_s1_rooms_are_sorted_and_read_only(tmp_path, monkeypatch):
@@ -86,3 +87,51 @@ def test_overview_story_001_s2_lists_bookings_safely(tmp_path, monkeypatch):
         assert "&lt;script&gt;guest&lt;/script&gt;" in body
         assert "<script>guest</script>" not in body
         assert tuple(connection.iterdump()) == before
+
+
+def test_reservation_filter_story_001_s1_filter_reservations_by_room(tmp_path):
+    """RESERVATION-FILTER-STORY-001-S1: Filter reservation query by room."""
+    # GIVEN: A database with rooms A and B, one reservation each.
+    database = tmp_path / "booking.db"
+    with closing(sqlite3.connect(str(database))) as connection:
+        connection.executescript(
+            """
+            CREATE TABLE rooms (name TEXT PRIMARY KEY);
+            CREATE TABLE reservations (
+                id           INTEGER PRIMARY KEY AUTOINCREMENT,
+                room_name    TEXT NOT NULL,
+                arrival      TEXT NOT NULL,
+                departure    TEXT NOT NULL,
+                client_id    TEXT NOT NULL
+            );
+            INSERT INTO rooms(name) VALUES ('A'), ('B');
+            INSERT INTO reservations(room_name, arrival, departure, client_id)
+                VALUES ('A', '2027-06-10', '2027-06-15', 'C1');
+            INSERT INTO reservations(room_name, arrival, departure, client_id)
+                VALUES ('B', '2027-07-01', '2027-07-05', 'C2');
+            """
+        )
+        connection.commit()
+        before = tuple(connection.iterdump())
+
+    queries = OverviewQueries(str(database))
+
+    # WHEN: The reservation query is called with room A.
+    result_a = queries.reservations(room="A")
+
+    # THEN: Only A's complete reservation rows are returned.
+    assert len(result_a) == 1
+    assert result_a[0]["room_name"] == "A"
+    assert result_a[0]["arrival"] == "2027-06-10"
+    assert result_a[0]["departure"] == "2027-06-15"
+    assert result_a[0]["client_id"] == "C1"
+
+    # AND: Omitting the filter returns all rows.
+    result_all = queries.reservations()
+    assert len(result_all) == 2
+    assert {r["room_name"] for r in result_all} == {"A", "B"}
+
+    # AND: Stored data is unchanged.
+    with closing(sqlite3.connect(str(database))) as connection:
+        after = tuple(connection.iterdump())
+    assert after == before
