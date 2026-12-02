@@ -477,3 +477,107 @@ def test_booking_be_001_1_s3_read_projection_update_failure_triggers_rollback(
         ), "Database state should be unchanged after rollback"
     finally:
         connection.close()
+
+
+def test_booking_be_001_1_s4_invalid_dates_rejected_before_transaction():
+    """BOOKING-BE-001.1-S4: Invalid dates rejected before transaction starts.
+
+    GIVEN: Command Service receives a request with invalid dates.
+
+    WHEN: Input validation is performed.
+
+    THEN: Validation rejects the request before any transaction is started.
+          No reservation or projection data is changed.
+          The caller receives a validation result suitable for HTML feedback.
+    """
+    from cqrs_booking.booking import CommandService, ReadRegistry, WriteRegistry
+
+    connection = sqlite3.connect(":memory:")
+    try:
+        # GIVEN: Schema and initial state with a valid room
+        connection.executescript(
+            """
+            CREATE TABLE rooms (name TEXT PRIMARY KEY);
+            CREATE TABLE availability (
+                room_name TEXT NOT NULL,
+                arrival TEXT NOT NULL,
+                departure TEXT NOT NULL
+            );
+            CREATE TABLE reservations (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                room_name TEXT NOT NULL,
+                arrival TEXT NOT NULL,
+                departure TEXT NOT NULL,
+                client_id TEXT NOT NULL
+            );
+            INSERT INTO rooms (name) VALUES ('A');
+            """
+        )
+        connection.commit()
+
+        write_registry = WriteRegistry(connection)
+        read_registry = ReadRegistry(connection)
+        command_service = CommandService(write_registry, read_registry, lambda r: True)
+
+        # Capture initial state
+        data_before = tuple(connection.iterdump())
+        # GIVEN: No transaction is active before the call.
+        assert (
+            connection.in_transaction is False
+        ), "Connection should not be in a transaction before the call"
+
+        # Capture SQL statements using trace callback
+        statements = []
+        connection.set_trace_callback(statements.append)
+
+        # WHEN: Arrival is after departure (invalid dates).
+        result = command_service.book_room(
+            room_name="A",
+            arrival=date(2027, 6, 15),
+            departure=date(2027, 6, 12),
+            client_id="C123",
+        )
+
+        # END: Stop capturing statements
+        connection.set_trace_callback(None)
+
+        # THEN: Validation rejects with an informative message.
+        assert result["success"] is False
+        assert result["error"] == "Arrival must be before departure."
+
+        # AND: No transaction remains active.
+        assert (
+            connection.in_transaction is False
+        ), "Transaction should not be active before validation"
+
+        # AND: Normalize captured statements (case and whitespace)
+        def normalize(stmt: str) -> str:
+            return " ".join(stmt.strip().upper().split())
+
+        normalized = [normalize(s) for s in statements if s.strip()]
+
+        # AND: No BEGIN, COMMIT, or ROLLBACK occurred.
+        transaction_statements = [
+            s
+            for s in normalized
+            if s.startswith("BEGIN")
+            or s.startswith("COMMIT")
+            or s.startswith("ROLLBACK")
+        ]
+        assert (
+            len(transaction_statements) == 0
+        ), f"Expected no transaction statements, got {transaction_statements}"
+
+        # AND: No INSERT statements occurred.
+        insert_statements = [s for s in normalized if s.startswith("INSERT")]
+        assert (
+            len(insert_statements) == 0
+        ), f"Expected no INSERT statements, got {insert_statements}"
+
+        # AND: Data remains unchanged.
+        data_after = tuple(connection.iterdump())
+        assert (
+            data_after == data_before
+        ), "Database state should be unchanged after validation failure"
+    finally:
+        connection.close()
