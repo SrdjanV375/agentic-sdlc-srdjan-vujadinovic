@@ -20,7 +20,7 @@ Open <http://localhost:8000>. Warnings fail the build. Generated HTML is not com
 On Windows PowerShell use `python` and `.venv-docs/Scripts/python.exe` instead.
 
 The website overview includes the root README, so it has a single maintained source.
-Navigation includes all 12 architecture chapters and all three story bundles.
+Navigation includes all 12 architecture chapters and all four story bundles.
 
 ## GitHub Pages
 

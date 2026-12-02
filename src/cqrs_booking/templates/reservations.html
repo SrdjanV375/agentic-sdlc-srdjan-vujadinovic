@@ -1,15 +1,15 @@
-<!doctype html>
-<html lang="en">
-<head><title>Reservations · CQRS Booking</title></head>
-<body>
-  <h1>Reservations</h1>
-  {% if reservations %}
-  <table>
-    <thead><tr><th>Reference</th><th>Room</th><th>Client identifier</th><th>Arrival</th><th>Departure</th></tr></thead>
-    <tbody>{% for reservation in reservations %}
-      <tr><td>#{{ reservation.id }}</td><td>{{ reservation.room_name }}</td><td>{{ reservation.client_id }}</td><td>{{ reservation.arrival }}</td><td>{{ reservation.departure }}</td></tr>
-    {% endfor %}</tbody>
-  </table>
-  {% else %}<p>No reservations yet.</p>{% endif %}
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Reservations · CQRS Booking{% endblock %}
+{% block content %}
+<section class="intro heading-row"><div><p class="eyebrow">THE STAY REGISTER</p><h1>Reservations</h1><p>Who is staying, in which room, and when.</p></div><a class="button" href="/booking">New booking +</a></section>
+<section class="card register"><div class="register-heading"><h2>All reservations</h2><span class="count">{{ reservations|length }} total</span></div>
+{% if reservations %}<div class="table-scroll"><table>
+  <caption class="sr-only">Reservations ordered by arrival date and reference</caption>
+  <thead><tr><th scope="col">Reference</th><th scope="col">Room</th><th scope="col">Client identifier</th><th scope="col">Arrival</th><th scope="col">Departure</th></tr></thead>
+  <tbody>{% for reservation in reservations %}
+    <tr><td>#{{ reservation.id }}</td><td>{{ reservation.room_name }}</td><td>{{ reservation.client_id }}</td><td>{{ reservation.arrival }}</td><td>{{ reservation.departure }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>{% else %}<div class="empty"><span class="outcome-mark" aria-hidden="true">＋</span><h2>No reservations yet.</h2><p>Your first booking will appear here.</p><a href="/booking">Make a booking →</a></div>{% endif %}
+<p class="register-note">Local overview · Client identifiers are supplied by the person booking; they are not verified identities.</p>
+</section>
+{% endblock %}

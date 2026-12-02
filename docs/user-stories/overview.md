@@ -6,7 +6,7 @@ SO THAT I can see which rooms exist and who booked each stay.
 
 - Priority: Supporting; requested Module 6 extension, not an original kata requirement.
 - Requirements status: Requested by the project owner; not instructor-reviewed.
-- Implementation status: Planned; scenarios will be implemented sequentially.
+- Implementation status: Implemented; verify the current commit with the full host suite.
 - Dependencies: AVAILABILITY-STORY-001, BOOKING-STORY-001, INFRA-STORY-001.
 - Architecture: [interfaces](../architecture/03-context-and-scope.md),
   [components](../architecture/05-building-block-view.md),

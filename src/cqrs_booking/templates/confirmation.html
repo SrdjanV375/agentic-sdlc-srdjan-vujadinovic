@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Booking Confirmation · CQRS Booking{% endblock %}
+{% block content %}
+<section class="outcome card"><span class="outcome-mark" aria-hidden="true">✓</span><p class="eyebrow">YOU'RE ALL SET</p><h1>Booking Confirmed</h1><p>Your room has been booked successfully.</p>
+<ul class="reservation-details">
+  <li>Room: {{ room }}</li>
+  <li>Arrival: {{ arrival }}</li>
+  <li>Departure: {{ departure }}</li>
+  <li>Client ID: {{ client_id }}</li>
+</ul>
+<div class="actions"><a class="button" href="/reservations">View reservations →</a><a href="/booking">Make another booking</a><a href="/availability">Search availability</a></div>
+</section>
+{% endblock %}

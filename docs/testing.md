@@ -49,6 +49,7 @@ PYTHONPATH=src .venv-tests/bin/python -m pytest tests -v -ra --tb=short
 | Availability HTML and complete workflow | `tests/test_availability_fe.py`, `tests/test_availability_e2e.py` |
 | Booking BE, FE and original-story workflows | `tests/test_booking.py` |
 | Docker, persistence and safe logging | `tests/test_availability_infra.py`, `tests/test_booking_infra.py` |
+| Read-only room/reservation views and safe query failure | `tests/test_overview.py` |
 | Initial rooms and repeatable setup | `tests/test_demo_setup.py` |
 | Startup command and seeded HTTP application | `tests/test_startup.py` |
 | Package import | `tests/test_smoke.py` |

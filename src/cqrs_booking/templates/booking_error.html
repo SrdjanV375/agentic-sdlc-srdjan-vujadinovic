@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Booking Failed · CQRS Booking{% endblock %}
+{% block content %}
+<section class="outcome card"><span class="outcome-mark warning" aria-hidden="true">!</span><p class="eyebrow">LET'S TRY AGAIN</p><h1>Booking Failed</h1><p class="notice error" role="alert">{{ error }}</p><p>Your requested reservation was not completed.</p><div class="actions"><a class="button" href="/booking">Try again →</a><a href="/availability">Search availability</a></div></section>
+{% endblock %}

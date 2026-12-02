@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CQRS Booking{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='booking.css') }}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/availability" aria-label="CQRS Booking home">
+      <span class="brand-mark" aria-hidden="true">B<span>.</span></span>
+      <span>CQRS Booking<small>A place for every stay.</small></span>
+    </a>
+    <nav aria-label="Main navigation">
+      {% for endpoint, label, path in [('availability', 'Availability', '/availability'), ('booking', 'Book a room', '/booking'), ('rooms', 'Rooms', '/rooms'), ('reservations', 'Reservations', '/reservations')] %}
+      <a href="{{ path }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+  <main id="main" class="page">{% block content %}{% endblock %}</main>
+  <footer class="site-footer"><span>CQRS Booking</span><span>Thoughtful stays. Simple reservations.</span></footer>
+</body>
+</html>

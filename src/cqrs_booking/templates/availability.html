@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Room Availability · CQRS Booking{% endblock %}
+{% block content %}
+<section class="intro"><p class="eyebrow">PLAN YOUR STAY</p><h1>Search Available Rooms</h1><p>Find a room for your dates. Your next stay starts here.</p></section>
+<div class="split">
+  <section class="card">
+    <div class="section-heading"><span class="step">01</span><h2>Choose your dates</h2></div>
+    <form method="get" action="/availability" class="form-grid">
+      <label for="arrival">Arrival<input id="arrival" type="date" name="arrival" value="{{ arrival or '' }}" required></label>
+      <label for="departure">Departure<input id="departure" type="date" name="departure" value="{{ departure or '' }}" required></label>
+      <div class="form-bottom"><span class="hint">Check-in included. Check-out excluded.</span><button type="submit">Search rooms <span aria-hidden="true">→</span></button></div>
+    </form>
+    {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+    {% if rooms is not none %}
+      <div class="results"><div class="section-heading"><span class="step">02</span><h2>Your available rooms</h2></div>
+      {% if rooms %}
+        <ul class="available-rooms">{% for room in rooms %}<li>{{ room }}</li>{% endfor %}</ul>
+        <div class="form-bottom"><span class="hint">Use the room name when you book.</span><a class="button" href="/booking">Book a room →</a></div>
+      {% else %}<p class="notice">No rooms available for the selected dates.</p><p class="hint">Try a different arrival or departure date.</p>{% endif %}
+      </div>
+    {% endif %}
+  </section>
+  <aside class="aside-card"><span class="outline-number">01—02</span><h2>A simpler way<br>to stay.</h2><p>Choose your dates, find your room and make it yours.</p><div class="divider"></div><p class="hint">A new stay can begin on another guest's departure date.</p><a href="/rooms">Explore all rooms →</a></aside>
+</div>
+{% endblock %}

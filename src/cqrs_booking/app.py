@@ -4,7 +4,7 @@ import logging
 import os
 import sqlite3
 
-from flask import Flask, render_template, render_template_string, request
+from flask import Flask, render_template, request
 
 from cqrs_booking.availability import QueryService, ReadRegistry, ValidationError
 from cqrs_booking.booking import (
@@ -29,68 +29,6 @@ CREATE TABLE IF NOT EXISTS reservations (
     client_id    TEXT NOT NULL,
     FOREIGN KEY (room_name) REFERENCES rooms(name)
 );
-"""
-
-_AVAILABILITY_TEMPLATE = """\
-<!doctype html>
-<html>
-<head><title>Room Availability</title></head>
-<body>
-  <h1>Search Available Rooms</h1>
-  <form method="get" action="/availability">
-    <label>Arrival:
-      <input type="date" name="arrival"
-             value="{{ arrival or '' }}">
-    </label>
-    <label>Departure:
-      <input type="date" name="departure"
-             value="{{ departure or '' }}">
-    </label>
-    <button type="submit">Search</button>
-  </form>
-
-  {% if error %}
-    <p class="error">{{ error }}</p>
-  {% endif %}
-
-  {% if rooms is not none %}
-    {% if rooms %}
-      <ul>
-        {% for room in rooms %}
-          <li>{{ room }}</li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p>No rooms available for the selected dates.</p>
-    {% endif %}
-  {% endif %}
-</body>
-</html>
-"""
-
-_BOOKING_TEMPLATE = """\
-<!doctype html>
-<html>
-<head><title>Book a Room</title></head>
-<body>
-  <h1>Book a Room</h1>
-  <form method="post" action="/book">
-    <label>Room:
-      <input type="text" name="room" required>
-    </label>
-    <label>Arrival:
-      <input type="date" name="arrival" required>
-    </label>
-    <label>Departure:
-      <input type="date" name="departure" required>
-    </label>
-    <label>Client Identifier:
-      <input type="text" name="client_identifier" required>
-    </label>
-    <button type="submit">Book</button>
-  </form>
-</body>
-</html>
 """
 
 
@@ -141,8 +79,8 @@ def create_app(query_service: QueryService) -> Flask:
                 )
                 error = "Unable to complete the request; please try again."
 
-        return render_template_string(
-            _AVAILABILITY_TEMPLATE,
+        return render_template(
+            "availability.html",
             arrival=arrival,
             departure=departure,
             rooms=rooms,
@@ -151,7 +89,7 @@ def create_app(query_service: QueryService) -> Flask:
 
     @app.route("/booking", methods=["GET"])
     def booking():
-        return render_template_string(_BOOKING_TEMPLATE)
+        return render_template("booking.html")
 
     @app.route("/book", methods=["POST"])
     def book():
@@ -175,26 +113,8 @@ def create_app(query_service: QueryService) -> Flask:
                 # Log booking success (exclude dates, client_id, other sensitive data)
                 _logger.info("booking success")
                 # Render confirmation page
-                return render_template_string(
-                    """\
-<!doctype html>
-<html>
-<head><title>Booking Confirmation</title></head>
-<body>
-  <h1>Booking Confirmed</h1>
-  <p>Your room has been booked successfully.</p>
-  <ul>
-    <li>Room: {{ room }}</li>
-    <li>Arrival: {{ arrival }}</li>
-    <li>Departure: {{ departure }}</li>
-    <li>Client ID: {{ client_id }}</li>
-  </ul>
-  <a href="/booking">Make another booking</a>
-  <br>
-  <a href="/availability">Search availability</a>
-</body>
-</html>
-""",
+                return render_template(
+                    "confirmation.html",
                     room=result["room"],
                     arrival=result["arrival"],
                     departure=result["departure"],
@@ -204,18 +124,8 @@ def create_app(query_service: QueryService) -> Flask:
                 # Log booking failure (exclude dates, client_id, other sensitive data)
                 _logger.error("booking failure")
                 # Render error page
-                return render_template_string(
-                    """\
-<!doctype html>
-<html>
-<head><title>Booking Failed</title></head>
-<body>
-  <h1>Booking Failed</h1>
-  <p class="error">{{ error }}</p>
-  <a href="/booking">Try again</a>
-</body>
-</html>
-""",
+                return render_template(
+                    "booking_error.html",
                     error=result.get("error", "Unknown error"),
                 )
         finally:

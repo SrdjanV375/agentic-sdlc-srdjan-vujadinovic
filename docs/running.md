@@ -16,6 +16,15 @@ The script creates rooms A and B only if absent. It does not delete existing
 rooms, bookings or projection rows. Its printed message means the container has
 started; the web server may need a few more seconds to accept requests.
 
+## Room and reservation views
+
+The main navigation links availability, booking, rooms and reservations. `/rooms`
+shows actual configured room names. `/reservations` shows saved reservation IDs,
+client identifiers and stay dates, including the reservation just submitted.
+These are read-only views; they do not cancel bookings or change availability.
+The initial dataset remains A and B. The register has no authentication and is
+intended for the local demonstration with synthetic client identifiers.
+
 ## Configuration
 
 | Variable | Default | Purpose |

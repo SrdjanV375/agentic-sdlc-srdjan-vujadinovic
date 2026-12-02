@@ -1,4 +1,4 @@
-# CQRS Booking — Story Inventory
+# CQRS Booking â€” Story Inventory
 
 ## Domains and Architecture References
 
@@ -16,15 +16,17 @@ The Web Interface supports both domains via HTTP routes ([Chapter 3](../architec
 |-------------------|----------|------------|------|---------------|--------------|
 | 1 | AVAILABILITY-STORY-001 | AS A Hotel User I WANT to find available rooms for my arrival and departure dates SO THAT I can choose a room for my stay. | Yes (Core) | Approved | None |
 | 2 | BOOKING-STORY-001 | AS A Hotel User I WANT to reserve an available room using my client identifier and stay dates SO THAT the room is reserved for my stay. | Yes (Core) | Approved | None |
-| 3 | INFRA-STORY-001 | AS A developer I WANT to run the application in a local Docker container SO THAT I can demonstrate the search and booking interfaces consistently. | No (Supporting) | Proposed — pending review | None |
-| 4 | INFRA-STORY-002 | AS A developer I WANT SQLite data on a persistent Docker volume SO THAT replacing the application container does not lose reservation and availability data. | No (Supporting) | Proposed — pending review | INFRA-STORY-001 |
-| 5 | INFRA-STORY-003 | AS A developer I WANT high-level operation outcomes logged without client identifiers or booking details SO THAT I can diagnose failures while protecting user privacy. | No (Supporting) | Proposed — pending review | INFRA-STORY-001 |
+| 3 | INFRA-STORY-001 | AS A developer I WANT to run the application in a local Docker container SO THAT I can demonstrate the search and booking interfaces consistently. | No (Supporting) | Proposed â€” pending review | None |
+| 4 | INFRA-STORY-002 | AS A developer I WANT SQLite data on a persistent Docker volume SO THAT replacing the application container does not lose reservation and availability data. | No (Supporting) | Proposed â€” pending review | INFRA-STORY-001 |
+| 5 | INFRA-STORY-003 | AS A developer I WANT high-level operation outcomes logged without client identifiers or booking details SO THAT I can diagnose failures while protecting user privacy. | No (Supporting) | Proposed â€” pending review | INFRA-STORY-001 |
 
-**Implementation order note:** Establish the Docker test environment (AVAILABILITY-INFRA-001.4) first. Follow INFRA → BE → FE → E2E for applicable scenario work. Runtime acceptance checks exercise application behavior and require that behavior to exist. Business priority is distinct from implementation dependencies; this note does not claim a different historical execution order.
+| 6 | OVERVIEW-STORY-001 | AS A local application user I WANT to inspect rooms and reservations SO THAT I can see who booked each stay. | No (Supporting) | Requested extension â€” not instructor-reviewed | AVAILABILITY-STORY-001, BOOKING-STORY-001, INFRA-STORY-001 |
+
+**Implementation order note:** Establish the Docker test environment (AVAILABILITY-INFRA-001.4) first. Follow INFRA â†’ BE â†’ FE â†’ E2E for applicable scenario work. Runtime acceptance checks exercise application behavior and require that behavior to exist. Business priority is distinct from implementation dependencies; this note does not claim a different historical execution order.
 
 **Pareto rationale:**
 
-The inventory includes two Core stories (primary business value: hotel search and book workflows) and three Supporting stories (enabling operational value: deployment, persistence, diagnostics).
+The inventory includes two Core stories (primary business value: hotel search and book workflows) and four Supporting stories (deployment, persistence, diagnostics and the requested room/reservation overview).
 
 Each Core story has independent business value:
 - Search delivers standalone value by showing availability before booking.
@@ -34,15 +36,15 @@ Supporting goals reference the existing Docker deployment, persistence and loggi
 
 ## Pareto Prioritization
 
-**Revised inventory:** 5 stories.
+**Revised inventory:** 6 stories, including the requested local overview extension.
 
-**Core:** 2 stories (40%).
+**Core:** 2 stories (33.3%).
 
-**Supporting:** 3 stories.
+**Supporting:** 4 stories.
 
-**Ratio:** 2/5 = 40%.
+**Ratio:** 2/6 = 33.3%.
 
-This 40% Core ratio exceeds the course's approximate 20% target because the architecture defines only two essential user workflows (FR1: search, FR2: book). The three Supporting stories represent operational requirements that were already present in the manual and agent bundles but now have explicit parent stories for organizational clarity. This reorganization adds no functionality, duplicate scenarios or new historical RED-GREEN cycles; it maps existing requirements to clearer documentation structure.
+This 33.3% Core ratio exceeds the course's approximate 20% target because the architecture defines only two essential user workflows (FR1: search, FR2: book). The three Supporting stories represent operational requirements that were already present in the manual and agent bundles but now have explicit parent stories for organizational clarity. This reorganization adds no functionality, duplicate scenarios or new historical RED-GREEN cycles; it maps existing requirements to clearer documentation structure.
 
 ## Progress
 
@@ -54,11 +56,11 @@ This 40% Core ratio exceeds the course's approximate 20% target because the arch
 
 | Story ID | Status |
 |----------|--------|
-| INFRA-STORY-001 | Proposed — pending review |
-| INFRA-STORY-002 | Proposed — pending review |
+| INFRA-STORY-001 | Proposed â€” pending review |
+| INFRA-STORY-002 | Proposed â€” pending review |
 | AVAILABILITY-STORY-001 | Approved |
 | BOOKING-STORY-001 | Approved |
-| INFRA-STORY-003 | Proposed — pending review |
+| INFRA-STORY-003 | Proposed â€” pending review |
 
 ### Implementation Progress
 
@@ -86,9 +88,9 @@ This infrastructure reorganization references existing scenarios by their exact 
 
 | Story ID | Type | Parent | Status | Referenced scenario IDs |
 |----------|------|--------|--------|-------------------------|
-| INFRA-STORY-001 | INFRA | N/A | Proposed — pending review | AVAILABILITY-INFRA-001.1-S1, BOOKING-INFRA-001.1-S1, BOOKING-INFRA-001.1-S2 |
-| INFRA-STORY-002 | INFRA | N/A | Proposed — pending review | AVAILABILITY-INFRA-001.2-S1, BOOKING-INFRA-001.2-S1 |
-| INFRA-STORY-003 | INFRA | N/A | Proposed — pending review | AVAILABILITY-INFRA-001.3-S1, BOOKING-INFRA-001.3-S1, BOOKING-INFRA-001.3-S2 |
+| INFRA-STORY-001 | INFRA | N/A | Proposed â€” pending review | AVAILABILITY-INFRA-001.1-S1, BOOKING-INFRA-001.1-S1, BOOKING-INFRA-001.1-S2 |
+| INFRA-STORY-002 | INFRA | N/A | Proposed â€” pending review | AVAILABILITY-INFRA-001.2-S1, BOOKING-INFRA-001.2-S1 |
+| INFRA-STORY-003 | INFRA | N/A | Proposed â€” pending review | AVAILABILITY-INFRA-001.3-S1, BOOKING-INFRA-001.3-S1, BOOKING-INFRA-001.3-S2 |
 
 ### Availability domain (manual bundle approved)
 
@@ -128,3 +130,15 @@ INFRA-STORY-001 additionally includes S1 (initial rooms, repeatable setup) and S
 (single-command local startup). Definitions, test mappings and implementation
 commits are in [the infrastructure bundle](infrastructure.md#local-setup-extensions).
 These are new setup behaviors beyond the earlier documentation-only reorganization.
+
+
+## Local overview extension
+
+[OVERVIEW-STORY-001](overview.md) adds three scenarios for room inventory,
+reservation inspection and safe query failure. Unlike the earlier supporting
+reorganization, this is newly requested functionality. The original 36 explicit
+scenario IDs remain; the extension adds three, for 39 total. The original 11
+sub-story IDs are unchanged. Test functions and shared-layer responsibilities are
+mapped in the overview bundle. Implementation is complete when the current
+checkout passes the recorded verification commands; instructor approval remains
+separate from implementation status.

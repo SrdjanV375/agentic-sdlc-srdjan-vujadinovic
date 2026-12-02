@@ -9,6 +9,7 @@ change immediately after a successful booking.
 ## Features
 
 - Search availability for an arrival/departure interval.
+- Browse actual rooms and inspect saved reservations, client identifiers and stay dates.
 - Book an existing room with a non-empty client identifier.
 - Reject overlapping reservations, invalid dates and unknown rooms.
 - Allow a new stay to start on the previous stay's departure date.
@@ -32,6 +33,8 @@ application with persistent storage. Wait a few seconds for HTTP startup, then o
 
 - Search: <http://localhost:5000/availability>
 - Booking: <http://localhost:5000/booking>
+- Room inventory: <http://localhost:5000/rooms>
+- Reservation register: <http://localhost:5000/reservations>
 
 The project branch is used while Module 6 is under review. After merging, `main`
 can be used instead. Opening `/` does not display a home page.
@@ -120,10 +123,12 @@ within the same SQLite transaction. No event broker or separate microservices ar
 - [Availability scenarios](docs/user-stories/availability.md)
 - [Booking scenarios](docs/user-stories/booking.md)
 - [Supporting infrastructure scenarios](docs/user-stories/infrastructure.md)
+- [Room and reservation overview](docs/user-stories/overview.md)
 
 The client identifier associates a booking with a caller-supplied value; it is not
-an authenticated identity. Reservation IDs are internal database keys. The current
-UI has no reservation-list, cancellation, payment or room-administration screen.
+an authenticated identity. Reservation IDs are internal database keys. The local
+reservation register shows caller-supplied client identifiers and stay dates.
+Cancellation, payment and room-administration screens are outside the current scope.
 Rooms A and B are small initial demo data, not a database limit.
 
 ## Documentation website

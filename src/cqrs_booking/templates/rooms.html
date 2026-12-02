@@ -1,9 +1,8 @@
-<!doctype html>
-<html lang="en">
-<head><title>Rooms · CQRS Booking</title></head>
-<body>
-  <h1>Rooms</h1>
-  <p>{{ rooms|length }} rooms</p>
-  {% for room in rooms %}<article><h2>{{ room }}</h2></article>{% endfor %}
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Rooms · CQRS Booking{% endblock %}
+{% block content %}
+<section class="intro heading-row"><div><p class="eyebrow">FIND YOUR PLACE</p><h1>Rooms</h1><p>Our room inventory. Search by dates to see what's available.</p></div><span class="count">{{ rooms|length }} rooms</span></section>
+{% if rooms %}<div class="room-grid">
+  {% for room in rooms %}<article class="room-card"><div class="room-art" aria-hidden="true"><span class="room-letter">{{ room }}</span><span class="room-art-label">YOUR NEXT STAY</span></div><div class="room-body"><p class="eyebrow">ROOM</p><h2>{{ room }}</h2><p>Availability depends on your stay dates.</p><a class="button secondary" href="/availability">Check availability →</a></div></article>{% endfor %}
+</div>{% else %}<section class="card empty"><h2>No rooms configured yet</h2><p>Initial room setup is required before booking.</p></section>{% endif %}
+{% endblock %}

@@ -31,10 +31,20 @@ PlantUML source: [c4-component-booking.puml](diagrams/c4-component-booking.puml)
 
 ## Component Dependencies
 
-- **Web Interface** → **Command Service** — Submits bookings
-- **Command Service** → **WriteRegistry** — Checks overlaps and writes reservations
-- **WriteRegistry** → **ReadRegistry** — Notifies synchronously within the booking transaction
-- **Web Interface** → **Query Service** — Requests available rooms
-- **Query Service** → **ReadRegistry** — Reads availability
+- **Web Interface** â†’ **Command Service** â€” Submits bookings
+- **Command Service** â†’ **WriteRegistry** â€” Checks overlaps and writes reservations
+- **WriteRegistry** â†’ **ReadRegistry** â€” Notifies synchronously within the booking transaction
+- **Web Interface** â†’ **Query Service** â€” Requests available rooms
+- **Query Service** â†’ **ReadRegistry** â€” Reads availability
 
 The command and query paths are strictly separated per CQRS. ReadRegistry updates occur in the same transaction as reservation writes to maintain consistency.
+
+
+## Local overview extension
+
+`OverviewQueries` is an additional query component used by GET `/rooms` and
+`/reservations`. It reads existing room/reservation tables through short-lived
+read-only SQLite connections. It does not use or invoke command operations.
+The original C4 diagrams describe the core search/booking flows; this Module 6
+inspection extension adds no container, database or external service.
+Shared Jinja templates and local CSS provide navigation and responsive presentation.
