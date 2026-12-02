@@ -31,6 +31,25 @@ def test_overview_story_001_s1_rooms_are_sorted_and_read_only(tmp_path, monkeypa
         assert tuple(connection.iterdump()) == before
 
 
+def test_overview_story_001_s3_query_failure_is_generic(tmp_path, monkeypatch):
+    """OVERVIEW-STORY-001-S3: Query failures reveal no database details."""
+    # GIVEN: An application whose overview database cannot be opened.
+    database = tmp_path / "booking.db"
+    monkeypatch.setenv("DATABASE_PATH", str(database))
+    app = create_app_from_env()
+    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "missing" / "private.db"))
+
+    # WHEN: A room or reservation overview is requested.
+    response = app.test_client().get("/rooms")
+
+    # THEN: A safe, recoverable error page is returned.
+    assert response.status_code == 503
+    body = response.get_data(as_text=True)
+    assert "Unable to load the overview. Please try again." in body
+    assert "private.db" not in body
+    assert "OperationalError" not in body
+
+
 def test_overview_story_001_s2_lists_bookings_safely(tmp_path, monkeypatch):
     """OVERVIEW-STORY-001-S2: Show who booked which room and dates safely."""
     # GIVEN: A new database with room A and no reservations.
