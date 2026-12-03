@@ -1,7 +1,8 @@
 # CQRS Booking — Story Inventory
 
-Seven parent stories cover the two core workflows and five supporting goals.
-All are implemented at the [recorded verification baseline](../evidence.md).
+Seven existing parent stories are Verified at the recorded baseline.
+The project owner has accepted an eighth story for implementation; it is
+documented here with dependencies and scope but is Not implemented.
 Review decisions are maintained in GitHub pull requests; this inventory describes
 scope, dependencies and implementation coverage, not instructor approval.
 
@@ -16,6 +17,7 @@ scope, dependencies and implementation coverage, not instructor approval.
 | 5 | INFRA-STORY-003 | Diagnose outcomes without logging booking details | Supporting | Verified | INFRA-STORY-001 | [Infrastructure](infrastructure.md) |
 | 6 | OVERVIEW-STORY-001 | Inspect rooms and saved reservations | Supporting | Verified | AVAILABILITY-STORY-001, BOOKING-STORY-001, INFRA-STORY-001 | [Overview](overview.md) |
 | 7 | RESERVATION-FILTER-STORY-001 | Filter reservations by room | Supporting | Verified | OVERVIEW-STORY-001 | [Reservation filter](reservation-filter.md) |
+| 8 | CLIENT-RESERVATION-SEARCH-STORY-001 | Filter reservations by client identifier | Supporting | Draft | OVERVIEW-STORY-001, RESERVATION-FILTER-STORY-001 | [Client reservation search](client-reservation-search.md) |
 
 Business priority is distinct from technical dependencies. Establish shared Docker
 infrastructure first, then apply INFRA → BE → FE → E2E to applicable new work.
@@ -28,7 +30,7 @@ Booking can be used without a preceding search because it independently checks
 availability. Supporting stories supply deployment, persistence, diagnostics and
 inspection. Supporting does not mean optional for this project.
 
-The actual Core ratio is **2/7 (28.6%)**. The approximate 20/80 principle guides
+The actual Core ratio is **2/8 (25.0%)**. The approximate 20/80 principle guides
 prioritization; it is not a measured business-value percentage. The small backlog
 has not been padded with duplicate stories to force an exact ratio.
 
@@ -43,6 +45,7 @@ has not been padded with duplicate stories to force an exact ratio.
 | INFRA-STORY-003 | INFRA | Verified | N/A | N/A | N/A |
 | OVERVIEW-STORY-001 | OVERVIEW | Verified (shared) | Verified | Verified | Verified |
 | RESERVATION-FILTER-STORY-001 | OVERVIEW | Verified (shared) | Verified | Verified | Verified |
+| CLIENT-RESERVATION-SEARCH-STORY-001 | OVERVIEW | Verified (shared) | Not implemented | Not implemented | Not implemented |
 
 **Verified** refers to the scenario/test evidence, not grading or PR approval.
 **Shared** means reuse of the existing Docker/database deployment.
@@ -100,18 +103,22 @@ These supporting parents do not create new scenarios; they provide documentation
 ## Setup and overview extensions
 
 The [infrastructure bundle](infrastructure.md#local-setup-extensions) adds initial
-room seeding and one-command startup. The [overview](overview.md) and
-[reservation-filter](reservation-filter.md) bundles add three scenarios each.
-The inventory contains **42 distinct scenario IDs** and **11 original sub-story
+room seeding and one-command startup. The [overview](overview.md),
+[reservation-filter](reservation-filter.md) and
+[client-reservation-search](client-reservation-search.md) bundles add three scenarios each.
+The inventory contains **45 documented scenario IDs** and **11 original sub-story
 IDs**. Scenario counts are not pytest counts: a scenario may have multiple tests
 or a documented command-based check, and shared scenarios are counted once.
 
 ## Orchestrator implementation queue
 
-**The queue is empty.** All seven parent stories are Verified at the recorded
-baseline. A future story must first be explicitly scoped and accepted for
-implementation, added with dependencies and an unfinished implementation status.
-Do not infer unfinished work from a PR review status.
+Queue: CLIENT-RESERVATION-SEARCH-STORY-001 (Draft).
+
+All seven existing parent stories are Verified at the recorded baseline.
+The project owner has accepted CLIENT-RESERVATION-SEARCH-STORY-001 for
+implementation; instructor review is separate and must not block queue selection.
+The orchestrator runs when the queue contains one or more unfinished, approved
+stories. Stories must be accepted for implementation before being added to the queue.
 
 See [usage](../orchestrator/README.md), [actual filter-story run](../orchestrator/run-log.md)
 and [verification evidence](../evidence.md). Existing stories are not reimplemented

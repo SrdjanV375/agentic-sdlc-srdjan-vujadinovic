@@ -40,6 +40,7 @@ Room availability and reservations for one hotel.
    user-stories/infrastructure
    user-stories/overview
    user-stories/reservation-filter
+   user-stories/client-reservation-search
 
 .. toctree::
    :maxdepth: 2
