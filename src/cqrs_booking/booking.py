@@ -148,14 +148,13 @@ class CommandService:
         if arrival >= departure:
             return {"success": False, "error": "Arrival must be before departure."}
 
-        # Check if room exists
-        if not self.room_exists_func(room_name):
-            return {"success": False, "error": "Room not found."}
-
         # Check for overlaps in a transaction
+        self.connection = self.write_registry.connection
         try:
+            # Lookup failures are technical errors, not unknown-room feedback.
+            if not self.room_exists_func(room_name):
+                return {"success": False, "error": "Room not found."}
             # Start transaction
-            self.connection = self.write_registry.connection
             self.connection.isolation_level = None
             self.connection.execute("BEGIN EXCLUSIVE")
 
@@ -191,8 +190,12 @@ class CommandService:
                 "client_id": client_id,
             }
         except Exception:
-            if self.connection:
-                self.connection.execute("ROLLBACK")
+            try:
+                if self.connection.in_transaction:
+                    self.connection.execute("ROLLBACK")
+            except sqlite3.Error:
+                # The request owner closes a broken connection; expose no internals.
+                _logger.error("booking rollback failure", exc_info=False)
             return {"success": False, "error": "Booking failed. Please try again."}
 
 

@@ -125,10 +125,10 @@ def create_app(
 
         # Create a fresh command service for this request
         db_path = os.environ.get("DATABASE_PATH", "booking.db")
-        conn = sqlite3.connect(db_path, check_same_thread=False)
-        command_service = create_command_service(conn)
-
+        conn = None
         try:
+            conn = sqlite3.connect(db_path)
+            command_service = create_command_service(conn)
             result = command_service.book_room(room, arrival, departure, client_id)
             if result["success"]:
                 # Log booking success (exclude dates, client_id, other sensitive data)
@@ -149,8 +149,17 @@ def create_app(
                     "booking_error.html",
                     error=result.get("error", "Unknown error"),
                 )
+        except sqlite3.Error:
+            _logger.error("booking database failure", exc_info=False)
+            return (
+                render_template(
+                    "booking_error.html", error="Booking failed. Please try again."
+                ),
+                503,
+            )
         finally:
-            conn.close()
+            if conn is not None:
+                conn.close()
 
     return app
 
