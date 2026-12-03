@@ -1,8 +1,7 @@
 # CQRS Booking — Story Inventory
 
-Seven existing parent stories are Verified at the recorded baseline.
-The project owner has accepted an eighth story for implementation; it is
-documented here with dependencies and scope but is Not implemented.
+All eight parent stories are Verified at the [recorded baseline](../evidence.md).
+Two core workflows and six supporting goals cover the implemented scope.
 Review decisions are maintained in GitHub pull requests; this inventory describes
 scope, dependencies and implementation coverage, not instructor approval.
 
@@ -114,9 +113,8 @@ or a documented command-based check, and shared scenarios are counted once.
 
 Queue: empty. All eight parent stories are Verified.
 
-All seven existing parent stories are Verified at the recorded baseline.
-The project owner has accepted CLIENT-RESERVATION-SEARCH-STORY-001 for
-implementation; instructor review is separate and must not block queue selection.
+CLIENT-RESERVATION-SEARCH-STORY-001 is implemented and verified.
+Instructor review is separate from implementation status.
 The orchestrator runs when the queue contains one or more unfinished, approved
 stories. Stories must be accepted for implementation before being added to the queue.
 

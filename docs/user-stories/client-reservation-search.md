@@ -25,7 +25,8 @@ new service, authentication or additional seeded rooms is required.
 **WHEN** the reservation query is called with client C1,
 **THEN** only C1's complete reservation rows are returned in the existing order,
 client C2's reservations are excluded, and stored data is unchanged. Omitting the
-client filter or providing an empty client parameter retains all rows.
+client filter or providing an empty client parameter removes only the client
+restriction; any supplied room restriction still applies.
 Use a bound SQL parameter; preserve the read-only connection behavior.
 Combine with existing room filter using AND logic.
 
@@ -37,7 +38,7 @@ Combine with existing room filter using AND logic.
 existing client identifier column in the reservations template,
 **WHEN** the user requests `/reservations?client=C1`,
 **THEN** the HTML register displays only C1's reservations, retains C1 in the
-escaped client input field, and offers a "Clear filters" link that goes to
+escaped, labelled text input named `client`, and offers a "Clear filters" link that goes to
 `/reservations` to clear both room and client filters. HTML escaping and
 read-only behavior remain intact. The room filter and client filter are
 independent; selecting a room AND a client returns reservations matching both
@@ -49,7 +50,7 @@ values. A missing or empty client parameter means no client restriction.
 **Scenario ID:** CLIENT-RESERVATION-SEARCH-STORY-001-S3
 
 **GIVEN** existing rooms A and B, with a reservation created for client C1
-through the real booking service/HTTP route and no reservation for client UNKNOWN,
+through the real booking HTTP route and no reservation for client UNKNOWN,
 **WHEN** the user selects C1 in the client filter,
 **THEN** the reservation for C1 is displayed, no UNKNOWN reservation appears,
 and returning to the unfiltered register shows C1's reservation. When UNKNOWN

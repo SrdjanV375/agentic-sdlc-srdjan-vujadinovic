@@ -47,7 +47,11 @@ The main navigation links availability, booking, rooms and reservations. `/rooms
 shows actual configured room names. `/reservations` shows saved reservation IDs,
 client identifiers and stay dates, including the reservation just submitted.
 Use the room selector to filter the register (`/reservations?room=A`) or choose
-All rooms. A room without reservations shows an empty state. These are read-only
+All rooms. Enter a client identifier (for example `DEMO001`) and click Search
+to find that client's stays. Matching is exact and case-sensitive. Room and client
+filters combine with AND; Clear filters resets both. For example,
+`/reservations?room=A&client=DEMO001` shows only that client's room A stays.
+An unmatched filter shows an empty state. These are read-only
 views; they do not cancel bookings or change availability.
 The initial dataset remains A and B. The register has no authentication and is
 intended for the local demonstration with synthetic client identifiers.

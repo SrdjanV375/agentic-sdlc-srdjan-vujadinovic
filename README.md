@@ -16,6 +16,7 @@ The sections below explain how to start the application and run its tests.
 
 - Search availability for an arrival/departure interval.
 - Browse actual rooms and inspect saved reservations, client identifiers and stay dates.
+- Find reservations by exact client identifier, optionally combined with a room filter.
 - Filter the reservation register by room, or return to All rooms.
 - Book an existing room with a non-empty client identifier.
 - Reject overlapping reservations, invalid dates and unknown rooms.
@@ -146,6 +147,7 @@ starting another application container creates another instance of those screens
 - [Supporting infrastructure scenarios](docs/user-stories/infrastructure.md)
 - [Room and reservation overview](docs/user-stories/overview.md)
 - [Reservation filtering](docs/user-stories/reservation-filter.md)
+- [Client reservation search](docs/user-stories/client-reservation-search.md)
 
 The client identifier associates a booking with a caller-supplied value; it is not
 an authenticated identity. Reservation IDs are internal database keys. The local
@@ -167,9 +169,9 @@ made autonomously or that every historical test was written first.
 | [requirements-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/08bf223185e7c8729bc3f2b6481896b58eca8f8a/.kiro/agents/requirements-agent.json) | Story decomposition, priorities and local Docker requirements |
 | [cicd-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/08bf223185e7c8729bc3f2b6481896b58eca8f8a/.kiro/agents/cicd-agent.json) | Docker-based CI configuration |
 | [tdd-bdd-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/08bf223185e7c8729bc3f2b6481896b58eca8f8a/.kiro/agents/tdd-bdd-agent.json) | Scenario tests and RED → GREEN → REFACTOR work |
-| [story-orchestrator](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/08bf223185e7c8729bc3f2b6481896b58eca8f8a/.kiro/agents/story-orchestrator.json) | Sequential TDD/Git delegation and independent result checks |
+| [story-orchestrator](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/97ec5aa72221a72835c3440f2cffbc3bb571aff7/.kiro/agents/story-orchestrator.json) | Sequential TDD/Git delegation and independent result checks |
 
-The recorded reservation-filter run shows `story-orchestrator` invoking the
+The recorded room-filter and client-search runs show `story-orchestrator` invoking the
 TDD/BDD agent for individual scenarios and the Git agent for checked commits,
 with independent CI verification between cycles. See
 [orchestrator usage](docs/orchestrator/README.md),

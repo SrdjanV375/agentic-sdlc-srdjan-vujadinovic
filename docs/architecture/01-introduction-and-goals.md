@@ -17,7 +17,7 @@ The CQRS Booking system supports hotel room availability searches and reservatio
 - FR5: Provide separate command and query interfaces (CQRS pattern)
 
 The local UI additionally supports room inventory, a reservation register and
-room filtering. These supporting extensions reuse the same database and do not
+room filtering and exact client-identifier lookup. These supporting extensions reuse the same database and do not
 alter the core booking transaction.
 
 **Quality Goals:**

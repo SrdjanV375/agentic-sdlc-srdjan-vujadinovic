@@ -33,7 +33,7 @@ so existing traceability links remain valid.
 - **HTTP GET** `/availability` — Renders HTML form and displays available rooms for given dates
 - **HTTP GET** `/booking` — Renders the booking form
 - **HTTP GET** `/rooms` — Read-only room inventory
-- **HTTP GET** `/reservations` — Local read-only reservation register; accepts optional `room` query parameter to filter by room name
+- **HTTP GET** `/reservations` — Local read-only reservation register; accepts optional `room` and `client` query parameters, combined with AND; client matching is exact and case-sensitive
 - **HTTP POST** `/book` — Processes booking submission and displays outcome
 
 Flask renders HTML pages and forms, consistent with ADR-001.

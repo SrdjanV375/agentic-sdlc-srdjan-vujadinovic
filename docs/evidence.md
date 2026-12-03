@@ -12,7 +12,9 @@ implementation). The prior application baseline was `83f6e777cb04be95f56369173c4
 | Ubuntu host, complete suite | 58 | 0 | 0 |
 | Ordinary Docker test container (bind mount) | 51 | 7 | 0 |
 
-The host suite splits into 49 non-infra tests and 9 Docker-dependent infra tests.
+The host suite was run in two groups: 49 tests outside the selected infrastructure
+modules and 9 tests in those modules. These grouping labels are not Docker
+dependency counts.
 Seven tests need host Docker access; they pass on the host and skip inside the
 ordinary test container. See [reproduction commands](testing.md).
 
@@ -87,6 +89,7 @@ connection as the reservation write, so both remain atomic.
 Each regression was observed failing against the preceding implementation before
 its correction. The delivery script records separate RED/GREEN outputs, checked
 commits and exact-SHA CI results outside the repository. Those new results must
-not be confused with the historical 51-test baseline above. Current suite size
-after these additions is 55 tests; use the current command output to establish
+not be confused with the earlier 51-test reservation-filter baseline. Those
+corrections brought the suite to 55 tests; client search subsequently brought it
+to the 58-test baseline recorded above. Use current command output to establish
 which tests actually ran, including the seven Docker-dependent cases.

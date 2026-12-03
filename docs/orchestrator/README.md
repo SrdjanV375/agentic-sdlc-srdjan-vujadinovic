@@ -58,8 +58,9 @@ Uncommitted partial work is preserved and reported, not automatically discarded.
   RED/GREEN evidence. That run used the earlier feature-specific instructions.
 - [Additional verification](../evidence.md#isolated-stop-check) describes a
   controlled failure-stop demonstration, not a product regression or TDD RED.
-- The generalized instructions define intended behavior. A new live run is
-  required to demonstrate processing another story; editing this prompt alone
-  does not establish that evidence.
+- Run 2 in the [run log](run-log.md) records the generalized orchestrator
+  selecting and processing CLIENT-RESERVATION-SEARCH-STORY-001 through real
+  TDD/BDD and Git child sessions. This demonstrates a new story, not every
+  possible failure or resume path.
 - Raw logs remain outside Git; append concise new evidence without rewriting
   earlier runs. Local `.bak`, `cd` and `gh` artifacts are not source deliverables.
