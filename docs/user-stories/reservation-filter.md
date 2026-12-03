@@ -57,12 +57,6 @@ Client identifiers remain caller-supplied; no access-control changes are include
 An unmatched filter returns an empty register, never a SQL error or an unfiltered
 fallback. Do not add extra features or mark completion before verification.
 
-## Shared infrastructure
-
-This story reuses the Docker deployment, SQLite volume, Flask application, Jinja
-templates, and CSS from OVERVIEW-STORY-001. No new service, database table,
-authentication or seeded room was added.
-
 ## Implementation evidence
 
 Orchestrated via story-orchestrator on 2026-12-02. See

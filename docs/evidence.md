@@ -78,3 +78,19 @@ The test suite contains 51 tests at the baseline above. Shared scenarios and
 command-based infrastructure checks explain why these counts differ.
 Implementation verification, requirements scope and instructor review are separate;
 current review decisions remain in GitHub pull requests.
+
+## Release-audit corrections
+
+Four regression tests extend existing scenario coverage rather than introducing
+new story IDs. They cover connection cleanup (AVAILABILITY-INFRA-001.1-S1),
+missing booking dates (BOOKING-BE-001.1-S4), technical failure before a transaction
+starts (BOOKING-BE-001.1-S3), and WriteRegistry notification of ReadRegistry before
+commit (BOOKING-BE-001.1-S1). The read-model notification uses the same SQLite
+connection as the reservation write, so both remain atomic.
+
+Each regression was observed failing against the preceding implementation before
+its correction. The delivery script records separate RED/GREEN outputs, checked
+commits and exact-SHA CI results outside the repository. Those new results must
+not be confused with the historical 51-test baseline above. Current suite size
+after these additions is 55 tests; use the current command output to establish
+which tests actually ran, including the seven Docker-dependent cases.

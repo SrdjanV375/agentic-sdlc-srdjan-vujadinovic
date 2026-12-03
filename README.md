@@ -4,7 +4,8 @@ A locally runnable room-booking application for one hotel, built with Python 3.1
 Flask, SQLite and Docker. Search available rooms, reserve a room, and see availability
 change immediately after a successful booking.
 
-**Author:** Srdjan Vujadinovic. **Course:** Agentic SDLC, Module 6, issue #13.
+[Documentation](https://srdjanv375.github.io/agentic-sdlc-srdjan-vujadinovic/)
+· [Run locally](#quick-start) · [Run tests](#build-and-test)
 
 ## Features
 
@@ -187,12 +188,17 @@ During Module 6 review, successful pushes to `feature/final-project` can publish
 the site before merge. Successful pushes to `main` can also publish it; pull
 requests only build it. Availability requires a successful Pages deployment.
 
-## Delivery workflow and license
+## Delivery workflow
 
 Application CI builds Docker and runs container tests on every push and on pull
 requests to `main`. Documentation has a separate strict Sphinx build and Pages
 deployment workflow. Test names and commit messages reference story/scenario IDs.
 See [testing and evidence](docs/testing.md) for the distinction between regression
 coverage and test-first development.
+
+## Author and license
+
+Created by **Srdjan Vujadinovic** for the Agentic SDLC course, Module 6.
+Project work is tracked in issue #13.
 
 Licensed under the [MIT License](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/LICENSE).

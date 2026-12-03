@@ -53,6 +53,8 @@ PYTHONPATH=src .venv-tests/bin/python -m pytest tests -v -ra --tb=short
 | Initial rooms and repeatable setup | `tests/test_demo_setup.py` |
 | Startup command and seeded HTTP application | `tests/test_startup.py` |
 | Package import | `tests/test_smoke.py` |
+| Availability connection cleanup | `tests/test_connection_lifecycle.py` |
+| Missing booking dates, technical failure and read-model notification | `tests/test_booking_missing_dates.py`, `tests/test_booking_technical_failure.py`, `tests/test_read_registry_notification.py` |
 
 Scenario IDs are embedded in test names/docstrings and mapped in the story bundles.
 The original-story tests use Flask's HTTP test client, real services and SQLite;

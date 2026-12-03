@@ -24,7 +24,7 @@
   <tbody>{% for reservation in reservations %}
     <tr><td>#{{ reservation.id }}</td><td>{{ reservation.room_name }}</td><td>{{ reservation.client_id }}</td><td>{{ reservation.arrival }}</td><td>{{ reservation.departure }}</td></tr>
   {% endfor %}</tbody>
-</table></div>{% else %}<div class="empty"><span class="outcome-mark" aria-hidden="true">＋</span><h2>No reservations yet.</h2><p>Your first booking will appear here.</p><a href="/booking">Make a booking →</a></div>{% endif %}
+</table></div>{% else %}<div class="empty"><span class="outcome-mark" aria-hidden="true">＋</span>{% if selected_room %}<h2>No reservations for room {{ selected_room }}.</h2><p>Choose another room or return to All rooms to see other stays.</p>{% else %}<h2>No reservations yet.</h2><p>Your first booking will appear here.</p>{% endif %}<a href="/booking">Make a booking →</a></div>{% endif %}
 <p class="register-note">Local overview · Client identifiers are supplied by the person booking; they are not verified identities.</p>
 </section>
 {% endblock %}
