@@ -204,6 +204,67 @@ def test_reservation_filter_story_001_s3_empty_filtered_register_and_all_rooms_r
     assert after_all_request == state_after_booking
 
 
+def test_client_reservation_search_story_001_s1_filter_reservations_by_client(tmp_path):
+    """CLIENT-RESERVATION-SEARCH-STORY-001-S1: Filter reservation query by client."""
+    # GIVEN: A database with rooms A and B, reservations for clients C1 and C2.
+    database = tmp_path / "booking.db"
+    with closing(sqlite3.connect(str(database))) as connection:
+        connection.executescript(
+            """
+            CREATE TABLE rooms (name TEXT PRIMARY KEY);
+            CREATE TABLE reservations (
+                id           INTEGER PRIMARY KEY AUTOINCREMENT,
+                room_name    TEXT NOT NULL,
+                arrival      TEXT NOT NULL,
+                departure    TEXT NOT NULL,
+                client_id    TEXT NOT NULL
+            );
+            INSERT INTO rooms(name) VALUES ('A'), ('B');
+            INSERT INTO reservations(room_name, arrival, departure, client_id)
+                VALUES ('A', '2027-06-10', '2027-06-15', 'C1');
+            INSERT INTO reservations(room_name, arrival, departure, client_id)
+                VALUES ('B', '2027-07-01', '2027-07-05', 'C2');
+            """
+        )
+        connection.commit()
+        before = tuple(connection.iterdump())
+
+    queries = OverviewQueries(str(database))
+
+    # WHEN: The reservation query is called with client C1.
+    result_c1 = queries.reservations(client="C1")
+
+    # THEN: Only C1's complete reservation rows are returned; C2 is excluded.
+    assert len(result_c1) == 1
+    assert result_c1[0]["client_id"] == "C1"
+    assert result_c1[0]["room_name"] == "A"
+    assert result_c1[0]["arrival"] == "2027-06-10"
+    assert result_c1[0]["departure"] == "2027-06-15"
+
+    # AND: Omitting the client filter returns all rows.
+    result_all = queries.reservations()
+    assert len(result_all) == 2
+    assert {r["client_id"] for r in result_all} == {"C1", "C2"}
+
+    # AND: An empty string client parameter also returns all rows.
+    result_empty = queries.reservations(client="")
+    assert len(result_empty) == 2
+
+    # AND: Combined room AND client filter returns only the intersection.
+    result_a_c1 = queries.reservations(room="A", client="C1")
+    assert len(result_a_c1) == 1
+    assert result_a_c1[0]["room_name"] == "A"
+    assert result_a_c1[0]["client_id"] == "C1"
+
+    result_a_c2 = queries.reservations(room="A", client="C2")
+    assert len(result_a_c2) == 0
+
+    # AND: Stored data is unchanged.
+    with closing(sqlite3.connect(str(database))) as connection:
+        after = tuple(connection.iterdump())
+    assert after == before
+
+
 def test_reservation_filter_story_001_s2_register_filters_by_room_and_shows_selector(
     tmp_path, monkeypatch
 ):

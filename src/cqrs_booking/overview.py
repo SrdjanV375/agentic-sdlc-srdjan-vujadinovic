@@ -18,18 +18,23 @@ class OverviewQueries:
                 for row in connection.execute("SELECT name FROM rooms ORDER BY name")
             ]
 
-    def reservations(self, room: str | None = None) -> list[dict]:
+    def reservations(
+        self, room: str | None = None, client: str | None = None
+    ) -> list[dict]:
         with closing(sqlite3.connect(self.database_uri, uri=True)) as connection:
             connection.row_factory = sqlite3.Row
-            if room is None:
-                rows = connection.execute(
-                    "SELECT id, room_name, arrival, departure, client_id "
-                    "FROM reservations ORDER BY arrival, id"
-                )
-            else:
-                rows = connection.execute(
-                    "SELECT id, room_name, arrival, departure, client_id "
-                    "FROM reservations WHERE room_name = ? ORDER BY arrival, id",
-                    (room,),
-                )
+            conditions = []
+            params: list[str] = []
+            if room:
+                conditions.append("room_name = ?")
+                params.append(room)
+            if client:
+                conditions.append("client_id = ?")
+                params.append(client)
+            where = ("WHERE " + " AND ".join(conditions)) if conditions else ""
+            query = (
+                f"SELECT id, room_name, arrival, departure, client_id "  # nosec B608
+                f"FROM reservations {where} ORDER BY arrival, id"
+            )
+            rows = connection.execute(query, params)
             return [dict(row) for row in rows]
