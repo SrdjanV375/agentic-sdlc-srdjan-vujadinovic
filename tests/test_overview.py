@@ -325,3 +325,86 @@ def test_reservation_filter_story_001_s2_register_filters_by_room_and_shows_sele
     with closing(sqlite3.connect(database)) as connection:
         after = tuple(connection.iterdump())
     assert after == before
+
+
+def test_client_reservation_search_story_001_s2_register_filters_by_client(
+    tmp_path, monkeypatch
+):
+    """CLIENT-RESERVATION-SEARCH-STORY-001-S2: Filter the HTML register by client."""
+    # GIVEN: Rooms A and B, one reservation each. C2's client_id contains HTML
+    # special characters to verify escaping.
+    database = tmp_path / "booking.db"
+    monkeypatch.setenv("DATABASE_PATH", str(database))
+    app = create_app_from_env()
+    with closing(sqlite3.connect(database)) as connection:
+        connection.execute("INSERT INTO rooms(name) VALUES ('A')")
+        connection.execute("INSERT INTO rooms(name) VALUES ('B')")
+        connection.execute(
+            "INSERT INTO reservations(room_name, arrival, departure, client_id) "
+            "VALUES ('A', '2027-06-10', '2027-06-15', 'C1')"
+        )
+        connection.execute(
+            "INSERT INTO reservations(room_name, arrival, departure, client_id) "
+            "VALUES ('B', '2027-07-01', '2027-07-05', '<b>C2</b>')"
+        )
+        connection.commit()
+        before = tuple(connection.iterdump())
+
+    client = app.test_client()
+
+    # WHEN: The user requests /reservations?client=C1.
+    response = client.get("/reservations?client=C1")
+
+    # THEN: The page returns 200 and shows only C1's reservation.
+    assert response.status_code == 200
+    body = response.get_data(as_text=True)
+    assert "2027-06-10" in body
+    assert "2027-06-15" in body
+    assert "C1" in body
+    # C2's dates must not appear.
+    assert "2027-07-01" not in body
+    assert "2027-07-05" not in body
+
+    # THEN: C1 is retained in the client input field.
+    assert 'value="C1"' in body
+
+    # THEN: A "Clear filters" link pointing to /reservations is present.
+    assert "Clear filters" in body
+    assert 'href="/reservations"' in body
+
+    # THEN: Combined room AND client filter returns only the intersection (AND logic).
+    response_a_c1 = client.get("/reservations?room=A&client=C1")
+    assert response_a_c1.status_code == 200
+    body_a_c1 = response_a_c1.get_data(as_text=True)
+    assert "2027-06-10" in body_a_c1
+    assert "2027-07-01" not in body_a_c1
+
+    # THEN: Room A + client C2 returns empty (no match).
+    response_a_c2 = client.get("/reservations?room=A&client=C2")
+    assert response_a_c2.status_code == 200
+    body_a_c2 = response_a_c2.get_data(as_text=True)
+    assert "No reservations" in body_a_c2
+    assert "2027-06-10" not in body_a_c2
+
+    # THEN: No client filter returns all reservations.
+    response_all = client.get("/reservations")
+    assert response_all.status_code == 200
+    body_all = response_all.get_data(as_text=True)
+    assert "2027-06-10" in body_all
+    assert "2027-07-01" in body_all
+
+    # THEN: Empty client parameter returns all reservations.
+    response_empty = client.get("/reservations?client=")
+    assert response_empty.status_code == 200
+    body_empty = response_empty.get_data(as_text=True)
+    assert "2027-06-10" in body_empty
+    assert "2027-07-01" in body_empty
+
+    # THEN: HTML escaping applies to the C2 client_id in the full listing.
+    assert "&lt;b&gt;C2&lt;/b&gt;" in body_all
+    assert "<b>C2</b>" not in body_all
+
+    # THEN: Stored data is unchanged (read-only).
+    with closing(sqlite3.connect(database)) as connection:
+        after = tuple(connection.iterdump())
+    assert after == before

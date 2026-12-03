@@ -15,8 +15,11 @@
       <option value="{{ room }}" {% if room == selected_room %}selected{% endif %}>{{ room }}</option>
       {% endfor %}
     </select>
-    <noscript><button type="submit">Go</button></noscript>
+    <label for="client-input">Filter by client:</label>
+    <input id="client-input" type="text" name="client" value="{{ selected_client or '' }}">
+    <button type="submit">Go</button>
     {% if not selected_room %}<a href="/reservations" aria-current="page">All rooms</a>{% else %}<a href="/reservations">All rooms</a>{% endif %}
+    <a href="/reservations">Clear filters</a>
   </form>
 {% if reservations %}<div class="table-scroll"><table>
   <caption class="sr-only">Reservations ordered by arrival date and reference</caption>
