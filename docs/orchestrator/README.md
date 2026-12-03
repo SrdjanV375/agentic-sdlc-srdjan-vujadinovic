@@ -1,65 +1,65 @@
 # Story Orchestrator
 
-The persistent Kiro profile in `.kiro/agents/story-orchestrator.json` loads
-`story-orchestrator-prompt.md`. It coordinates TDD/BDD and Git child CLI sessions;
-it does not implement application code or tests. The existing conversation is
-not required. The profile has read, shell and write tools: it is **not a
-read-only permission sandbox**. Dry-run is a read-only operating mode.
+The Kiro profile `.kiro/agents/story-orchestrator.json` loads the adjacent
+`story-orchestrator-prompt.md`. It coordinates the existing TDD/BDD and Git agents;
+it does not write application code or tests. It has read, shell and write tools,
+so dry-run is an instructed operating mode, not an operating-system sandbox.
 
 ## Prerequisites
 
-The recorded run used Kiro CLI 3.8.0 on Ubuntu, a signed-in Kiro account, Docker,
-Python 3.12, repository test/pre-commit environments and authenticated GitHub CLI
-with permission to push. See [tests](../testing.md) and
-[documentation builds](../documentation.md) for environment setup. No Kiro account
-is required merely to run the Flask application.
-
-Clone the project branch and invoke from its repository root. Kiro may migrate
-agent configuration on first load; inspect such changes separately from agent
-work. A generated `.bak` is not a source file to commit automatically.
+The recorded implementation run used Kiro CLI 3.8.0 on Ubuntu, an authenticated
+Kiro account, Docker, Python 3.12, authenticated GitHub CLI and the repository's
+test and pre-commit environments. See [testing](../testing.md) and
+[documentation builds](../documentation.md). Kiro is not needed to run the app.
+Run from the repository root. Inspect any CLI configuration migration separately;
+do not silently stage generated backups.
 
 ## Dry-run
 
 ```bash
 kiro-cli chat --no-interactive --trust-all-tools --agent story-orchestrator \
-  "dry-run: show completed stories and the ordered unfinished queue"
+  "dry-run: show the ordered unfinished queue, dependencies and next scenarios; do not modify files or invoke children"
 ```
 
-The completed inventory yields an empty queue. No implementation child should
-be invoked. `--trust-all-tools` grants unattended tool execution; use an
-interactive launch without that flag if you want to approve tool operations.
+The agent reads the inventory and linked bundles. An empty queue stops without
+setup or implementation. Dry-run must not write logs or change repository state.
+The trust flag allows unattended tool execution; omit it for interactive approval.
 
-## Run
+## Live run
 
 ```bash
 kiro-cli chat --agent story-orchestrator
 ```
 
-The current profile is project-specific: issue #13 and branch
-`feature/final-project`. Its instructions still describe the initial setup and
-filter-story demonstration. Before applying it to another issue/branch or a
-new story, review and adapt those instructions explicitly. This documentation
-does not claim a fully generic branch-independent orchestration framework.
+Ask it to process accepted unfinished stories from the inventory and provide an
+external evidence directory under `~/module6-evidence/`. New story plans must be
+reviewed and committed first. The workflow remains specific to issue #13 and
+branch `feature/final-project`; it is not a cross-project orchestration framework.
 
-For an existing unfinished, accepted story, supply its ID, issue, branch and an
-external evidence directory. Review the queue first. Completed stories must not
-be reimplemented; an empty queue should stop without a setup commit. The recorded
-empty-queue checks are described in [verification evidence](../evidence.md).
+Story IDs, scenario counts and bundle paths are discovered from the inventory,
+not fixed in the prompt. Business priority and verified dependencies select the
+next story. Applicable layers run INFRA, BE, FE, then E2E; shared infrastructure
+requires documented evidence. Each test cycle is delegated sequentially to the
+TDD/BDD agent, independently checked, then committed/pushed by the Git agent on
+GREEN. Exact-commit CI must succeed before the next cycle.
 
-The demonstrated workflow delegates one test/cycle to `tdd-bdd-agent`, inspects
-results, delegates checked GREEN commits to `git-agent` and verifies exact-SHA CI
-before continuing. It marks the story complete only after verification. A failed
-verification stops the loop and must not be hidden by skipping the story.
+After full verification and a checked documentation commit, the inventory is
+read again. The loop ends on an empty queue, blocked dependency or unexpected
+failure. No PR, merge or review request is part of this workflow.
 
-## Evidence and scope
+## Resume and evidence
 
-- [Actual reservation-filter implementation run](run-log.md): real child
-  invocations, initial test results, commits and CI links.
-- [Additional verification](../evidence.md#isolated-stop-check): a controlled
-  verification-boundary stop simulation; not a product TDD RED cycle.
-- Raw transcripts stay outside Git; the committed run log is a readable summary.
-- Existing local `.bak`, `cd` and `gh` artifacts were not committed or required
-  for fresh-clone usage.
+Provide the same external evidence directory when resuming. Progress records
+identify the active scenario, phase, test commands, commit and CI results. The
+agent must reconcile records with Git and actual verification before continuing.
+Uncommitted partial work is preserved and reported, not automatically discarded.
 
-The agent does not create PRs or request instructor review in this workflow.
-Final delivery is a separate Git operation after reviewing the complete project.
+- [Historical reservation-filter run](run-log.md) records real child calls and
+  RED/GREEN evidence. That run used the earlier feature-specific instructions.
+- [Additional verification](../evidence.md#isolated-stop-check) describes a
+  controlled failure-stop demonstration, not a product regression or TDD RED.
+- The generalized instructions define intended behavior. A new live run is
+  required to demonstrate processing another story; editing this prompt alone
+  does not establish that evidence.
+- Raw logs remain outside Git; append concise new evidence without rewriting
+  earlier runs. Local `.bak`, `cd` and `gh` artifacts are not source deliverables.

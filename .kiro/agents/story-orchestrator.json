@@ -11,8 +11,7 @@
     "read"
   ],
   "resources": [
-    "file://docs/user-stories/README.md",
-    "file://docs/user-stories/reservation-filter.md"
+    "file://docs/user-stories/README.md"
   ],
   "permissions": {
     "rules": [
