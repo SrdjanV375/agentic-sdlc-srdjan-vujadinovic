@@ -261,3 +261,139 @@ These labels clarify the original grouping without changing the recorded totals.
 
 Raw child-agent logs are in the evidence directory and are not committed to the
 repository.
+
+---
+
+# Run 2 — CLIENT-RESERVATION-SEARCH-STORY-001
+
+**Session:** `sess_d39c3dc2-6c66-445a-bd1a-f6a4ff37a60d`
+**Branch:** `feature/final-project`
+**Evidence directory:** `/home/vboxuser/module6-evidence/client-search-20261203-220920`
+**Baseline HEAD:** `7b9ecb28b5aeb1af69d1818258aa3c6beefc9cd6`
+
+## Reconciliation
+
+The previous session aborted before any work. Git state was clean (tracked files
+unchanged), HEAD matched the stated baseline exactly, and the previous orchestrator
+log contained only tool meta-output with no commits or file changes to reconcile.
+
+Non-infra host suite at baseline: 46 passed.
+
+## Ordered implementation queue
+
+| Priority | Story ID | Status at start |
+|----------|----------|-----------------|
+| 8 | CLIENT-RESERVATION-SEARCH-STORY-001 | Not implemented |
+
+All stories at priority 1–7 were Verified. INFRA is Verified (shared).
+
+## Selected story
+
+**CLIENT-RESERVATION-SEARCH-STORY-001** — Filter reservations by client identifier.
+Three scenarios: S1 (BE), S2 (FE/integration), S3 (E2E).
+
+## S1 — BE: Filter reservation query by client
+
+**Test node ID:** `tests/test_overview.py::test_client_reservation_search_story_001_s1_filter_reservations_by_client`
+
+**RED command:**
+```
+PYTHONPATH=src .venv-tests/bin/pytest "tests/test_overview.py::test_client_reservation_search_story_001_s1_filter_reservations_by_client" -v --tb=short
+```
+
+**RED output:** `TypeError: OverviewQueries.reservations() got an unexpected keyword argument 'client'`
+
+**Implementation:** Added `client: str | None = None` parameter to `OverviewQueries.reservations()` in `src/cqrs_booking/overview.py`. Replaced the two-branch if/else with a conditions-list builder that handles zero, one, or both filters symmetrically using AND. Added `# nosec B608` on the f-string line (the WHERE clause is built from hardcoded literals, not user input; bound `?` parameters carry user values).
+
+**GREEN command:**
+```
+PYTHONPATH=src .venv-tests/bin/pytest tests/ --ignore=tests/test_availability_infra.py --ignore=tests/test_booking_infra.py -v --tb=short
+```
+
+**GREEN output:** `47 passed`
+
+**Files changed:**
+- `src/cqrs_booking/overview.py`
+- `tests/test_overview.py`
+
+| Field | Value |
+|-------|-------|
+| Commit SHA | `33e7cd52126d7f3ef65fcaa8578256ca956508ba` |
+| Commit message | `#13 feat(overview): add client filter to OverviewQueries for CLIENT-RESERVATION-SEARCH-STORY-001-S1` |
+| CI run | [47216885788](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/actions/runs/47216885788) |
+| CI conclusion | success |
+
+## S2 — FE: Select a client in the register
+
+**Test node ID:** `tests/test_overview.py::test_client_reservation_search_story_001_s2_register_filters_by_client`
+
+**RED command:**
+```
+PYTHONPATH=src .venv-tests/bin/pytest "tests/test_overview.py::test_client_reservation_search_story_001_s2_register_filters_by_client" -v --tb=short
+```
+
+**RED output:** `assert '2027-07-01' not in body` — C2's date appeared when filtering `?client=C1` because the route passed no client filter to `OverviewQueries.reservations()` and the template had no client input field.
+
+**Implementation:**
+- `src/cqrs_booking/app.py`: added `client_filter = request.args.get("client") or None`, passed it to `queries.reservations()` and as `selected_client` to the template.
+- `src/cqrs_booking/templates/reservations.html`: added client text input (pre-populated with `selected_client`), "Clear filters" link to `/reservations`, and a visible submit button.
+
+**GREEN output:** `48 passed`
+
+**Files changed:**
+- `src/cqrs_booking/app.py`
+- `src/cqrs_booking/templates/reservations.html`
+- `tests/test_overview.py`
+
+| Field | Value |
+|-------|-------|
+| Commit SHA | `8c2cb18cf090fab9d3de647649ee02b48a47e8c9` |
+| Commit message | `#13 feat(client-search): implement CLIENT-RESERVATION-SEARCH-STORY-001-S2 filter register by client identifier` |
+| CI run | [47217659694](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/actions/runs/47217659694) |
+| CI conclusion | success |
+
+## S3 — E2E: Find and verify client reservations
+
+**Test node ID:** `tests/test_overview.py::test_client_reservation_search_story_001_s3_e2e_find_client_reservations`
+
+**First-run result:** Already GREEN. The S1 and S2 implementation covers all E2E behavior.
+The test exercises real Flask routes, `CommandService`, and isolated SQLite. It books
+C1 through `POST /book`, then filters by C1 (match), UNKNOWN (empty state), and no filter
+(full listing), verifying stored data is unchanged after each read request.
+
+**GREEN output:** `1 passed` (single-test run), `49 passed` (non-infra suite)
+
+**Files changed:**
+- `tests/test_overview.py` (test only, no source code changes)
+
+| Field | Value |
+|-------|-------|
+| Commit SHA | `3aa9ac6a70bde125b2a66163001a4ae82b773a78` |
+| Commit message | `#13 test(overview): add CLIENT-RESERVATION-SEARCH-STORY-001-S3 already-green E2E client filter` |
+| CI run | [47218336113](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/actions/runs/47218336113) |
+| CI conclusion | success |
+
+## Full host suite — final verification
+
+| Suite | Passed | Skipped | Failed |
+|-------|--------|---------|--------|
+| Non-infra host (49 tests) | 49 | 0 | 0 |
+| Infrastructure modules (9 tests) | 9 | 0 | 0 |
+| **Host total** | **58** | **0** | **0** |
+| Container (kata-tests bind mount) | 51 | 7 | 0 |
+
+Container skips are the 7 Docker-host-dependent infra tests that require a live
+Docker socket from inside the container; they are identical pre-existing skips.
+Sphinx: `build succeeded` with no warnings (`-n -W --keep-going`).
+
+## Final state
+
+| Field | Value |
+|-------|-------|
+| Last verified commit | `3aa9ac6a70bde125b2a66163001a4ae82b773a78` |
+| Branch | `feature/final-project` up to date with `origin/feature/final-project` |
+| Untracked (not staged) | `.kiro/agents/story-orchestrator.json.bak`, `cd`, `gh` |
+| Implementation queue | Empty — all 8 parent stories are Verified |
+
+Raw child-agent logs are in the evidence directory and are not committed to the
+repository.

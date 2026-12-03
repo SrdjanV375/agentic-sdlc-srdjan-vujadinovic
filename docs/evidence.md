@@ -3,35 +3,31 @@
 ## Application baseline
 
 The recorded full verification applies to application commit
-`83f6e777cb04be95f56369173c4a2ddfb2fc13fd`. Documentation commit
-`986d9393cf49f0769eabce76ebf80ccf68bafdb4` adds its run log without changing code.
+`3aa9ac6a70bde125b2a66163001a4ae82b773a78` (CLIENT-RESERVATION-SEARCH-STORY-001
+implementation). The prior application baseline was `83f6e777cb04be95f56369173c4a2ddfb2fc13fd`
+(RESERVATION-FILTER-STORY-001).
 
 | Execution | Passed | Skipped | Failed |
 |---|---:|---:|---:|
-| Ubuntu host, complete suite across two selections | 51 | 0 | 0 |
-| Ordinary Docker test container | 44 | 7 | 0 |
+| Ubuntu host, complete suite | 58 | 0 | 0 |
+| Ordinary Docker test container (bind mount) | 51 | 7 | 0 |
 
-The two host selections contained 42 and 9 tests. These are file-selection
-counts, not a split into non-Docker/Docker tests: the 42-test selection includes
-the Docker startup test, and the 9-test selection includes three application-level
-logging checks. Seven tests in total need host Docker access. They pass on the
-host and skip inside the ordinary test container. See [reproduction commands](testing.md).
+The host suite splits into 49 non-infra tests and 9 Docker-dependent infra tests.
+Seven tests need host Docker access; they pass on the host and skip inside the
+ordinary test container. See [reproduction commands](testing.md).
 
-- [Application CI for the baseline](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/actions/runs/46992873211)
-- [CI for the run-log commit](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/actions/runs/46993714372)
-- [Documentation deployment for that commit](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/actions/runs/46993714392)
-
-A later partial recheck passed 42 tests but its infrastructure invocation timed
-out at 120 seconds. That incomplete attempt is not another full-suite pass and
-does not replace the earlier complete baseline. Current CI/deployment status
-belongs to the exact commit shown in GitHub Actions and `build-revision.txt`.
+- [CI for S1 commit `33e7cd52`](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/actions/runs/47216885788)
+- [CI for S2 commit `8c2cb18c`](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/actions/runs/47217659694)
+- [CI for S3 commit `3aa9ac6a`](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/actions/runs/47218336113)
 
 ## Development evidence
 
 The [orchestrator log](orchestrator/run-log.md) records real delegation to the
-TDD/BDD and Git agents for RESERVATION-FILTER-STORY-001. S1 and S2 had observed
-initial failures before implementation; S3 passed immediately because the earlier
-scenarios already provided its behavior. No new RED cycle is claimed for S3.
+TDD/BDD and Git agents for RESERVATION-FILTER-STORY-001 and
+CLIENT-RESERVATION-SEARCH-STORY-001. For RESERVATION-FILTER-STORY-001: S1 and
+S2 had observed initial failures before implementation; S3 passed immediately.
+For CLIENT-RESERVATION-SEARCH-STORY-001: S1 and S2 had observed initial failures;
+S3 was already GREEN. No new RED cycle is claimed for already-GREEN scenarios.
 
 Overview scenarios S1/S2/S3 likewise had recorded initial failures (404, 404 and
 500 instead of the expected responses), followed by GREEN commits `f5dd227`,
@@ -73,8 +69,8 @@ Flask routes and isolated SQLite. They are not browser automation.
 
 ## Counts and review
 
-The inventory contains seven parent stories and 42 distinct scenario IDs.
-The test suite contains 51 tests at the baseline above. Shared scenarios and
+The inventory contains eight parent stories and 45 distinct scenario IDs.
+The test suite contains 58 tests at the current baseline. Shared scenarios and
 command-based infrastructure checks explain why these counts differ.
 Implementation verification, requirements scope and instructor review are separate;
 current review decisions remain in GitHub pull requests.

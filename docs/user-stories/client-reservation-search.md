@@ -6,7 +6,7 @@ SO THAT I can inspect that client's stays.
 
 - Priority: Supporting, project-owner requested extension matching reservation-filter pattern.
 - Requirements status: Accepted by the project owner for implementation.
-- Implementation status: Not implemented.
+- Implementation status: Verified. BE (S1), FE (S2) and E2E (S3) all pass.
 - Dependencies: OVERVIEW-STORY-001 and RESERVATION-FILTER-STORY-001.
 - Architecture: [interfaces](../architecture/03-context-and-scope.md),
   [components](../architecture/05-building-block-view.md#local-overview-extension).
@@ -70,4 +70,15 @@ before verification.
 
 ## Implementation evidence
 
-Pending implementation.
+Implemented in session `sess_d39c3dc2-6c66-445a-bd1a-f6a4ff37a60d` (2026-12-03),
+evidence directory `/home/vboxuser/module6-evidence/client-search-20261203-220920`.
+
+| Scenario | Layer | Test node ID | First-run result | Commit SHA |
+|----------|-------|-------------|-----------------|------------|
+| S1 | BE | `tests/test_overview.py::test_client_reservation_search_story_001_s1_filter_reservations_by_client` | RED (TypeError: unexpected keyword argument 'client') | `33e7cd52` |
+| S2 | FE | `tests/test_overview.py::test_client_reservation_search_story_001_s2_register_filters_by_client` | RED (C2's date appeared in ?client=C1 response) | `8c2cb18c` |
+| S3 | E2E | `tests/test_overview.py::test_client_reservation_search_story_001_s3_e2e_find_client_reservations` | Already GREEN (S1+S2 implementation covers it) | `3aa9ac6a` |
+
+Final host suite: 58 passed (49 non-infra + 9 infra), 0 failed.
+Container suite: 51 passed, 7 skipped (pre-existing Docker-host-dependent skips).
+Sphinx: build succeeded, no warnings.

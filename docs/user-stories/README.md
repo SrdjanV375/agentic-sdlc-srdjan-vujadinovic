@@ -17,7 +17,7 @@ scope, dependencies and implementation coverage, not instructor approval.
 | 5 | INFRA-STORY-003 | Diagnose outcomes without logging booking details | Supporting | Verified | INFRA-STORY-001 | [Infrastructure](infrastructure.md) |
 | 6 | OVERVIEW-STORY-001 | Inspect rooms and saved reservations | Supporting | Verified | AVAILABILITY-STORY-001, BOOKING-STORY-001, INFRA-STORY-001 | [Overview](overview.md) |
 | 7 | RESERVATION-FILTER-STORY-001 | Filter reservations by room | Supporting | Verified | OVERVIEW-STORY-001 | [Reservation filter](reservation-filter.md) |
-| 8 | CLIENT-RESERVATION-SEARCH-STORY-001 | Filter reservations by client identifier | Supporting | Draft | OVERVIEW-STORY-001, RESERVATION-FILTER-STORY-001 | [Client reservation search](client-reservation-search.md) |
+| 8 | CLIENT-RESERVATION-SEARCH-STORY-001 | Filter reservations by client identifier | Supporting | Verified | OVERVIEW-STORY-001, RESERVATION-FILTER-STORY-001 | [Client reservation search](client-reservation-search.md) |
 
 Business priority is distinct from technical dependencies. Establish shared Docker
 infrastructure first, then apply INFRA → BE → FE → E2E to applicable new work.
@@ -45,7 +45,7 @@ has not been padded with duplicate stories to force an exact ratio.
 | INFRA-STORY-003 | INFRA | Verified | N/A | N/A | N/A |
 | OVERVIEW-STORY-001 | OVERVIEW | Verified (shared) | Verified | Verified | Verified |
 | RESERVATION-FILTER-STORY-001 | OVERVIEW | Verified (shared) | Verified | Verified | Verified |
-| CLIENT-RESERVATION-SEARCH-STORY-001 | OVERVIEW | Verified (shared) | Not implemented | Not implemented | Not implemented |
+| CLIENT-RESERVATION-SEARCH-STORY-001 | OVERVIEW | Verified (shared) | Verified | Verified | Verified |
 
 **Verified** refers to the scenario/test evidence, not grading or PR approval.
 **Shared** means reuse of the existing Docker/database deployment.
@@ -112,7 +112,7 @@ or a documented command-based check, and shared scenarios are counted once.
 
 ## Orchestrator implementation queue
 
-Queue: CLIENT-RESERVATION-SEARCH-STORY-001 (Draft).
+Queue: empty. All eight parent stories are Verified.
 
 All seven existing parent stories are Verified at the recorded baseline.
 The project owner has accepted CLIENT-RESERVATION-SEARCH-STORY-001 for
