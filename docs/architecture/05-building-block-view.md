@@ -2,6 +2,12 @@
 
 ## Containers
 
+Here, **C4 container** means an application or data store in the architecture
+model, not necessarily a Docker container. The Web Application runs in the one
+Docker application container. The Booking Database is an embedded SQLite file
+on its mounted volume, not a second Docker container. See the
+[deployment view](07-deployment-view.md) for the physical runtime topology.
+
 The system is packaged as one Flask application using SQLite for persistence.
 
 ![C4 Container View](diagrams/c4-container.svg)

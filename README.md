@@ -18,40 +18,6 @@ change immediately after a successful booking.
 - Commit the reservation and availability projection together, or roll both back.
 - Keep data on a Docker volume and log operation outcomes without booking details.
 
-## AI-assisted development
-
-This project was developed with AI-agent assistance and developer review as part
-of the Agentic SDLC course. The repository contains reusable Kiro agent profiles;
-the table describes their responsibilities, not a claim that every change was
-made autonomously or that every historical test was written first.
-
-| Agent configuration | Responsibility |
-|---|---|
-| [git-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/git-agent.json) | Git workflow, focused commits and delivery checks |
-| [architecture-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/architecture-agent.json) | arc42 architecture and diagram maintenance |
-| [requirements-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/requirements-agent.json) | Story decomposition, priorities and local Docker requirements |
-| [cicd-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/cicd-agent.json) | Docker-based CI configuration |
-| [tdd-bdd-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/tdd-bdd-agent.json) | Scenario tests and RED → GREEN → REFACTOR work |
-| [story-orchestrator](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/story-orchestrator.json) | Sequential TDD/Git delegation and independent result checks |
-
-The recorded reservation-filter run shows `story-orchestrator` invoking the
-TDD/BDD agent for individual scenarios and the Git agent for checked commits,
-with independent CI verification between cycles. See
-[orchestrator usage](docs/orchestrator/README.md),
-[the run log](docs/orchestrator/run-log.md) and
-[verification evidence](docs/evidence.md).
-
-Kiro CLI and account access are needed to use agents, but **not to run the
-application**. From the repository root, with Kiro CLI installed and signed in:
-
-```bash
-kiro-cli chat --agent git-agent
-kiro-cli chat --agent story-orchestrator "dry-run: show the implementation queue"
-```
-
-Profiles load from `.kiro/agents/`; the original chat session is not required.
-GitHub write access is needed for delivery, not for reading the project.
-
 ## Quick start
 
 Prerequisites: Git, a running Docker Engine or Docker Desktop, and Bash.
@@ -89,29 +55,149 @@ Stopping or restarting preserves data. `start.sh` refuses to overwrite an existi
 container. See the [run guide](docs/running.md) for fresh demos, configuration,
 container replacement and backup.
 
-## Direct Docker startup
+## Direct Docker startup (alternative)
 
-As an alternative to `start.sh`, run these commands from the repository root.
-Use an unused container name and an available host port. This example uses port
-5002 and its own persistent volume:
+Choose **either** `bash start.sh` above **or** the commands below. These are two
+ways to start the same application, not two required services. Both use the same
+container name, volume and port. If `cqrs-booking-app` already exists, resume it
+with `docker start cqrs-booking-app`; do not run a second setup sequence.
 
 ```bash
 docker build -t cqrs-booking .
-docker volume create cqrs-booking-manual-data
+docker volume create cqrs-booking-data
 docker run --rm \
-  -v cqrs-booking-manual-data:/data \
+  -v cqrs-booking-data:/data \
   -e DATABASE_PATH=/data/booking.db \
   cqrs-booking python -m cqrs_booking.seed
-docker run -d --name cqrs-booking-manual \
-  -p 127.0.0.1:5002:5000 \
-  -v cqrs-booking-manual-data:/data \
+docker run -d --name cqrs-booking-app \
+  -p 127.0.0.1:5000:5000 \
+  -v cqrs-booking-data:/data \
   -e DATABASE_PATH=/data/booking.db \
   cqrs-booking python -m cqrs_booking
 ```
 
-Once HTTP is ready, open <http://localhost:5002/availability> and
-<http://localhost:5002/booking>. Stop with `docker stop cqrs-booking-manual`
-and resume with `docker start cqrs-booking-manual`. The volume preserves data.
+The seed command runs a temporary container and removes it when finished.
+The final command starts the one long-running application container. Its four
+screens are available on port 5000: `/availability`, `/booking`, `/rooms` and
+`/reservations`. SQLite uses a persistent volume; it is not another container.
+
+## Build and test
+
+```bash
+docker build -t kata-tests .
+docker run --rm kata-tests
+```
+
+The image's default command runs pytest. Application mode explicitly uses
+`python -m cqrs_booking`, as performed by `start.sh`.
+Tests that launch additional Docker containers are skipped inside the ordinary
+test container. Run them on a Docker-enabled host using the
+[complete testing instructions](docs/testing.md); a skipped test is not a pass.
+
+## Technology stack
+
+| Area | Technology and purpose |
+|---|---|
+| Application | Python 3.12 and Flask for HTTP routes and application services |
+| Interface | Server-rendered Jinja HTML, CSS and a small filter-submit script |
+| Persistence | SQLite for rooms, reservations and the availability projection |
+| Deployment | One Docker application container and a named database volume |
+| Testing | pytest for service, HTTP integration and Docker runtime scenarios |
+| Quality checks | pre-commit, Black, isort, Ruff and Bandit |
+| Delivery | GitHub Actions for application CI and documentation deployment |
+| Documentation | Sphinx, MyST Markdown, arc42 and PlantUML/SVG diagrams |
+| Development agents | Kiro CLI profiles for requirements, architecture, TDD, Git, CI/CD and orchestration |
+
+## Architecture and requirements
+
+One modular application separates commands from queries. `WriteRegistry` owns
+authoritative reservations; the availability read projection is updated synchronously
+within the same SQLite transaction. No event broker or separate microservices are required.
+
+```text
+Browser
+  |
+  v
+One Docker application container
+  Flask routes + Jinja templates
+    |-- CommandService --> WriteRegistry --> ReadRegistry notification
+    |-- QueryService ---------------------> availability projection
+    `-- Overview queries -----------------> rooms and reservations
+  |
+  v
+SQLite database file on a persistent Docker volume
+```
+
+The command and query components are separated in code. They do not need
+separate Docker containers. All four screens belong to the same application;
+starting another application container creates another instance of those screens.
+
+
+- [arc42 architecture](docs/architecture/01-introduction-and-goals.md)
+- [Story inventory and priorities](docs/user-stories/README.md)
+- [Availability scenarios](docs/user-stories/availability.md)
+- [Booking scenarios](docs/user-stories/booking.md)
+- [Supporting infrastructure scenarios](docs/user-stories/infrastructure.md)
+- [Room and reservation overview](docs/user-stories/overview.md)
+- [Reservation filtering](docs/user-stories/reservation-filter.md)
+
+The client identifier associates a booking with a caller-supplied value; it is not
+an authenticated identity. Reservation IDs are internal database keys. The local
+reservation register shows caller-supplied client identifiers and stay dates.
+Cancellation, payment and room-administration screens are outside the current scope.
+Rooms A and B are small initial demo data, not a database limit.
+
+## AI-assisted development
+
+This project was developed with AI-agent assistance and developer review as part
+of the Agentic SDLC course. The repository contains reusable Kiro agent profiles;
+the table describes their responsibilities, not a claim that every change was
+made autonomously or that every historical test was written first.
+
+| Agent configuration | Responsibility |
+|---|---|
+| [git-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/git-agent.json) | Git workflow, focused commits and delivery checks |
+| [architecture-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/architecture-agent.json) | arc42 architecture and diagram maintenance |
+| [requirements-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/requirements-agent.json) | Story decomposition, priorities and local Docker requirements |
+| [cicd-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/cicd-agent.json) | Docker-based CI configuration |
+| [tdd-bdd-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/tdd-bdd-agent.json) | Scenario tests and RED → GREEN → REFACTOR work |
+| [story-orchestrator](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/story-orchestrator.json) | Sequential TDD/Git delegation and independent result checks |
+
+The recorded reservation-filter run shows `story-orchestrator` invoking the
+TDD/BDD agent for individual scenarios and the Git agent for checked commits,
+with independent CI verification between cycles. See
+[orchestrator usage](docs/orchestrator/README.md),
+[the run log](docs/orchestrator/run-log.md) and
+[verification evidence](docs/evidence.md).
+
+Kiro CLI and account access are needed to use agents, but **not to run the
+application**. From the repository root, with Kiro CLI installed and signed in:
+
+```bash
+kiro-cli chat --agent git-agent
+kiro-cli chat --agent story-orchestrator "dry-run: show the implementation queue"
+```
+
+Profiles load from `.kiro/agents/`; the original chat session is not required.
+GitHub write access is needed for delivery, not for reading the project.
+
+## Documentation website
+
+Sphinx publishes the overview, operating instructions, all 12 arc42 chapters,
+diagrams and story bundles. The build follows the Module 6 course starter.
+
+```bash
+python3 -m venv .venv-docs
+.venv-docs/bin/python -m pip install -r docs/requirements.txt
+.venv-docs/bin/python -m sphinx -n -W --keep-going -b html docs docs/_build/html
+.venv-docs/bin/python -m http.server 8000 --directory docs/_build/html
+```
+
+Open <http://localhost:8000>. See [documentation publishing](docs/documentation.md).
+[Read the Sphinx documentation](https://srdjanv375.github.io/agentic-sdlc-srdjan-vujadinovic/).
+During Module 6 review, successful pushes to `feature/final-project` can publish
+the site before merge. Successful pushes to `main` can also publish it; pull
+requests only build it. Availability requires a successful Pages deployment.
 
 ## Project structure
 
@@ -136,57 +222,6 @@ start.sh                Build, seed and start the application
 requirements.txt        Application and test dependencies
 LICENSE                 MIT license
 ```
-
-## Build and test
-
-```bash
-docker build -t kata-tests .
-docker run --rm kata-tests
-```
-
-The image's default command runs pytest. Application mode explicitly uses
-`python -m cqrs_booking`, as performed by `start.sh`.
-Tests that launch additional Docker containers are skipped inside the ordinary
-test container. Run them on a Docker-enabled host using the
-[complete testing instructions](docs/testing.md); a skipped test is not a pass.
-
-## Architecture and requirements
-
-One modular application separates commands from queries. `WriteRegistry` owns
-authoritative reservations; the availability read projection is updated synchronously
-within the same SQLite transaction. No event broker or separate microservices are required.
-
-- [arc42 architecture](docs/architecture/01-introduction-and-goals.md)
-- [Story inventory and priorities](docs/user-stories/README.md)
-- [Availability scenarios](docs/user-stories/availability.md)
-- [Booking scenarios](docs/user-stories/booking.md)
-- [Supporting infrastructure scenarios](docs/user-stories/infrastructure.md)
-- [Room and reservation overview](docs/user-stories/overview.md)
-- [Reservation filtering](docs/user-stories/reservation-filter.md)
-
-The client identifier associates a booking with a caller-supplied value; it is not
-an authenticated identity. Reservation IDs are internal database keys. The local
-reservation register shows caller-supplied client identifiers and stay dates.
-Cancellation, payment and room-administration screens are outside the current scope.
-Rooms A and B are small initial demo data, not a database limit.
-
-## Documentation website
-
-Sphinx publishes the overview, operating instructions, all 12 arc42 chapters,
-diagrams and story bundles. The build follows the Module 6 course starter.
-
-```bash
-python3 -m venv .venv-docs
-.venv-docs/bin/python -m pip install -r docs/requirements.txt
-.venv-docs/bin/python -m sphinx -n -W --keep-going -b html docs docs/_build/html
-.venv-docs/bin/python -m http.server 8000 --directory docs/_build/html
-```
-
-Open <http://localhost:8000>. See [documentation publishing](docs/documentation.md).
-[Read the Sphinx documentation](https://srdjanv375.github.io/agentic-sdlc-srdjan-vujadinovic/).
-During Module 6 review, successful pushes to `feature/final-project` can publish
-the site before merge. Successful pushes to `main` can also publish it; pull
-requests only build it. Availability requires a successful Pages deployment.
 
 ## Delivery workflow
 

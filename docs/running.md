@@ -16,6 +16,31 @@ The script creates rooms A and B only if absent. It does not delete existing
 rooms, bookings or projection rows. Its printed message means the container has
 started; the web server may need a few more seconds to accept requests.
 
+## One application, four screens
+
+The normal deployment has **one long-running application container** named
+`cqrs-booking-app`, one Docker image named `cqrs-booking`, and one persistent
+volume named `cqrs-booking-data`. An image is a build artifact and a volume is
+storage; neither is an additional running service.
+
+All screens use the same application and database:
+
+| Screen | Default URL |
+|---|---|
+| Availability | <http://localhost:5000/availability> |
+| Booking | <http://localhost:5000/booking> |
+| Rooms | <http://localhost:5000/rooms> |
+| Reservations | <http://localhost:5000/reservations> |
+
+`start.sh` first runs a temporary seed container with `--rm`. It completes and
+is removed before the long-running application starts. Test commands can create
+additional temporary containers; they are verification resources, not services
+needed for normal application use.
+
+The README's direct Docker commands are an alternative to `start.sh`, not an
+additional deployment step. Use one startup method. A different browser path
+opens another screen, not another container.
+
 ## Room and reservation views
 
 The main navigation links availability, booking, rooms and reservations. `/rooms`
@@ -39,14 +64,31 @@ intended for the local demonstration with synthetic client identifiers.
 
 The application itself defaults to `booking.db` when `DATABASE_PATH` is absent.
 The startup script supplies `/data/booking.db` explicitly. Choose a different
-`APP_PORT` if 5000 is occupied. For an independent, empty demonstration:
+`APP_PORT` if 5000 is occupied, before starting the application; all screens then
+use that chosen port. The default demo uses port 5000.
+
+Custom container and volume names are optional, advanced configuration. Starting
+with a different container name while the original is running creates another
+instance of the **whole application**, not a booking-only or search-only service.
+Different volumes hold independent data. Containers mounting the same volume and
+using the same database path share its data. No second instance is required for
+the course demo. Reusing the default volume retains previous bookings; seeding
+never resets it.
+
+## Inspect existing containers
+
+These commands only inspect state; they do not stop or delete anything:
 
 ```bash
-APP_CONTAINER=cqrs-booking-demo APP_VOLUME=cqrs-booking-demo-data APP_PORT=5001 bash start.sh
+docker ps -a --format 'table {{.Names}}\t{{.Image}}\t{{.Ports}}\t{{.Status}}'
+docker inspect cqrs-booking-app --format '{{json .Mounts}}'
 ```
 
-Use unused names for a genuinely fresh database. Reusing a volume intentionally
-retains previous bookings. Open <http://localhost:5001/availability> for this example.
+For another named container, replace `cqrs-booking-app` in the inspect command.
+Compare the image, published port and mounted volume. Earlier examples used names
+such as `cqrs-booking-manual` or `cqrs-booking-demo`; those are optional copies,
+not required components. Do not remove their volumes without checking whether
+they contain reservations you want to keep.
 
 ## Demonstration sequence
 
@@ -104,7 +146,7 @@ then start it. Keep backups private and outside version control.
 ## Troubleshooting and timing
 
 - Docker connection error: start Docker and ensure the current user can run `docker info`.
-- Container already exists: resume it with `docker start`, or choose another name.
+- Container already exists: resume it with `docker start cqrs-booking-app`; use the replacement procedure above after code changes.
 - No rooms available: check dates and existing bookings; seeding does not reset data.
 - HTTP connection reset during startup: wait briefly, then inspect `docker logs` and `docker ps -a`.
 - Slow first build: image downloads, dependency downloads, disk I/O and VM resources

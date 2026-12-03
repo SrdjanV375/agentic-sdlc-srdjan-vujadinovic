@@ -1,5 +1,13 @@
 # Testing and implementation evidence
 
+## Application containers versus test containers
+
+Normal application use needs only `cqrs-booking-app`. The commands below start
+temporary verification containers from the `kata-tests` image; they do not add
+permanent frontend, booking or database services. Host runtime tests can start
+additional isolated application instances and remove their own resources after
+the checks. Do not stop those containers while the suite is running.
+
 ## Container suite
 
 From the repository root:
