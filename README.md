@@ -4,8 +4,13 @@ A locally runnable room-booking application for one hotel, built with Python 3.1
 Flask, SQLite and Docker. Search available rooms, reserve a room, and see availability
 change immediately after a successful booking.
 
-[Documentation](https://srdjanv375.github.io/agentic-sdlc-srdjan-vujadinovic/)
-· [Run locally](#quick-start) · [Run tests](#build-and-test)
+The application provides a single web interface for availability search, booking,
+room browsing and reservation management through a read-only register. All screens
+share the same database, so a successful booking is immediately reflected in search.
+
+For architecture, user stories and operating guides, visit the
+[project documentation](https://srdjanv375.github.io/agentic-sdlc-srdjan-vujadinovic/).
+The sections below explain how to start the application and run its tests.
 
 ## Features
 
@@ -25,21 +30,22 @@ Use a Linux/macOS terminal or WSL with Docker integration on Windows.
 The first build requires internet access to download the base image and dependencies.
 
 ```bash
-git clone --branch feature/final-project https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic.git
+git clone https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic.git
 cd agentic-sdlc-srdjan-vujadinovic
 bash start.sh
 ```
 
-This checks Docker, builds the image, prepares rooms **A** and **B**, and starts the
-application with persistent storage. Wait a few seconds for HTTP startup, then open:
+This checks Docker, builds the image, prepares rooms **A** and **B**, and starts
+one application container with persistent storage.
 
-- Search: <http://localhost:5000/availability>
-- Booking: <http://localhost:5000/booking>
-- Room inventory: <http://localhost:5000/rooms>
-- Reservation register: <http://localhost:5000/reservations>
+After startup, open `http://localhost:5000/availability` in a browser **on the
+machine running Docker**. In an Ubuntu virtual machine, use the browser inside
+Ubuntu. The page navigation provides **Availability**, **Booking**, **Rooms** and
+**Reservations**; these are pages of the same application, not separate containers.
 
-The project branch is used while Module 6 is under review. After merging, `main`
-can be used instead. Opening `/` does not display a home page.
+`localhost` is your own machine, not a public demo website. The address works only
+while the application is running. If the default container already exists, resume
+it with `docker start cqrs-booking-app` instead of repeating setup.
 
 Search for 2027-06-20 to 2027-06-25. On a fresh database, A and B are available.
 Book A for those dates with client identifier `DEMO-001`, then repeat the search:
@@ -156,12 +162,12 @@ made autonomously or that every historical test was written first.
 
 | Agent configuration | Responsibility |
 |---|---|
-| [git-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/git-agent.json) | Git workflow, focused commits and delivery checks |
-| [architecture-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/architecture-agent.json) | arc42 architecture and diagram maintenance |
-| [requirements-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/requirements-agent.json) | Story decomposition, priorities and local Docker requirements |
-| [cicd-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/cicd-agent.json) | Docker-based CI configuration |
-| [tdd-bdd-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/tdd-bdd-agent.json) | Scenario tests and RED → GREEN → REFACTOR work |
-| [story-orchestrator](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/story-orchestrator.json) | Sequential TDD/Git delegation and independent result checks |
+| [git-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/08bf223185e7c8729bc3f2b6481896b58eca8f8a/.kiro/agents/git-agent.json) | Git workflow, focused commits and delivery checks |
+| [architecture-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/08bf223185e7c8729bc3f2b6481896b58eca8f8a/.kiro/agents/architecture-agent.json) | arc42 architecture and diagram maintenance |
+| [requirements-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/08bf223185e7c8729bc3f2b6481896b58eca8f8a/.kiro/agents/requirements-agent.json) | Story decomposition, priorities and local Docker requirements |
+| [cicd-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/08bf223185e7c8729bc3f2b6481896b58eca8f8a/.kiro/agents/cicd-agent.json) | Docker-based CI configuration |
+| [tdd-bdd-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/08bf223185e7c8729bc3f2b6481896b58eca8f8a/.kiro/agents/tdd-bdd-agent.json) | Scenario tests and RED → GREEN → REFACTOR work |
+| [story-orchestrator](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/08bf223185e7c8729bc3f2b6481896b58eca8f8a/.kiro/agents/story-orchestrator.json) | Sequential TDD/Git delegation and independent result checks |
 
 The recorded reservation-filter run shows `story-orchestrator` invoking the
 TDD/BDD agent for individual scenarios and the Git agent for checked commits,
@@ -193,8 +199,12 @@ python3 -m venv .venv-docs
 .venv-docs/bin/python -m http.server 8000 --directory docs/_build/html
 ```
 
-Open <http://localhost:8000>. See [documentation publishing](docs/documentation.md).
-[Read the Sphinx documentation](https://srdjanv375.github.io/agentic-sdlc-srdjan-vujadinovic/).
+The last command starts an optional local documentation preview and keeps the
+terminal occupied. While it is running, open `http://localhost:8000` in a browser
+on the same machine; stop the preview with Ctrl+C. This is separate from the
+application on port 5000. To read documentation without running anything locally,
+use the [published Sphinx site](https://srdjanv375.github.io/agentic-sdlc-srdjan-vujadinovic/).
+See [documentation publishing](docs/documentation.md) for details.
 During Module 6 review, successful pushes to `feature/final-project` can publish
 the site before merge. Successful pushes to `main` can also publish it; pull
 requests only build it. Availability requires a successful Pages deployment.
@@ -231,9 +241,13 @@ deployment workflow. Test names and commit messages reference story/scenario IDs
 See [testing and evidence](docs/testing.md) for the distinction between regression
 coverage and test-first development.
 
-## Author and license
+## License
 
-Created by **Srdjan Vujadinovic** for the Agentic SDLC course, Module 6.
-Project work is tracked in issue #13.
+Released under the [MIT License](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/08bf223185e7c8729bc3f2b6481896b58eca8f8a/LICENSE).
 
-Licensed under the [MIT License](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/LICENSE).
+## Author
+
+**Srdjan Vujadinovic**
+
+- GitHub: [SrdjanV375](https://github.com/SrdjanV375)
+- Questions and bug reports: [GitHub Issues](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/issues)
