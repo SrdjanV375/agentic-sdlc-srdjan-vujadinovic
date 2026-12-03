@@ -28,8 +28,23 @@ class OverlapError(Exception):
 class WriteRegistry:
     """Store reservations in SQLite with overlap checking."""
 
-    def __init__(self, connection: sqlite3.Connection):
+    def __init__(
+        self, connection: sqlite3.Connection, read_registry: ReadRegistry | None = None
+    ):
         self.connection = connection
+        self.read_registry = read_registry or ReadRegistry(connection)
+
+    def begin_transaction(self) -> None:
+        """Serialize overlap checking and both writes."""
+        self.connection.isolation_level = None
+        self.connection.execute("BEGIN EXCLUSIVE")
+
+    def commit(self) -> None:
+        self.connection.execute("COMMIT")
+
+    def rollback(self) -> None:
+        if self.connection.in_transaction:
+            self.connection.execute("ROLLBACK")
 
     def check_overlap(self, room_name: str, arrival: date, departure: date) -> bool:
         """Check if the requested dates overlap with any existing reservation."""
@@ -70,14 +85,8 @@ class WriteRegistry:
         arrival: date,
         departure: date,
     ) -> None:
-        """Insert into availability projection (read model)."""
-        self.connection.execute(
-            """
-            INSERT INTO availability (room_name, arrival, departure)
-            VALUES (?, ?, ?)
-            """,
-            (room_name, arrival.isoformat(), departure.isoformat()),
-        )
+        """Synchronously notify the read registry without committing either write."""
+        self.read_registry.record_reservation(room_name, arrival, departure)
 
     def remove_availability_projection(
         self,
@@ -105,7 +114,11 @@ class CommandService:
         room_exists_func,
     ):
         self.write_registry = write_registry
-        self.read_registry = read_registry
+        if write_registry.connection is not read_registry.connection:
+            raise ValueError(
+                "Booking registries must share one transaction connection."
+            )
+        self.write_registry.read_registry = read_registry
         self.room_exists_func = room_exists_func
 
     def book_room(
@@ -155,12 +168,11 @@ class CommandService:
             if not self.room_exists_func(room_name):
                 return {"success": False, "error": "Room not found."}
             # Start transaction
-            self.connection.isolation_level = None
-            self.connection.execute("BEGIN EXCLUSIVE")
+            self.write_registry.begin_transaction()
 
             # Check overlap
             if self.write_registry.check_overlap(room_name, arrival, departure):
-                self.connection.execute("ROLLBACK")
+                self.write_registry.rollback()
                 # Log overlap failure (exclude dates, client_id, other sensitive data)
                 _logger.error("booking failure")
                 return {
@@ -179,7 +191,7 @@ class CommandService:
             )
 
             # Commit
-            self.connection.execute("COMMIT")
+            self.write_registry.commit()
 
             return {
                 "success": True,
@@ -191,8 +203,7 @@ class CommandService:
             }
         except Exception:
             try:
-                if self.connection.in_transaction:
-                    self.connection.execute("ROLLBACK")
+                self.write_registry.rollback()
             except sqlite3.Error:
                 # The request owner closes a broken connection; expose no internals.
                 _logger.error("booking rollback failure", exc_info=False)
@@ -210,7 +221,7 @@ def _room_exists(connection: sqlite3.Connection, room_name: str) -> bool:
 def create_command_service(connection: sqlite3.Connection) -> CommandService:
     """Create a command service wired to the database connection."""
     read_registry = ReadRegistry(connection)
-    write_registry = WriteRegistry(connection)
+    write_registry = WriteRegistry(connection, read_registry)
     return CommandService(
         write_registry=write_registry,
         read_registry=read_registry,
