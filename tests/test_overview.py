@@ -408,3 +408,87 @@ def test_client_reservation_search_story_001_s2_register_filters_by_client(
     with closing(sqlite3.connect(database)) as connection:
         after = tuple(connection.iterdump())
     assert after == before
+
+
+def test_client_reservation_search_story_001_s3_e2e_find_client_reservations(
+    tmp_path, monkeypatch
+):
+    """CLIENT-RESERVATION-SEARCH-STORY-001-S3: E2E client filter via real routes."""
+    # GIVEN: Rooms A and B exist; a real booking for client C1 in room A is
+    # created through the HTTP route/booking service using an isolated SQLite database.
+    # No reservation exists for client UNKNOWN.
+    database = tmp_path / "booking.db"
+    monkeypatch.setenv("DATABASE_PATH", str(database))
+    app = create_app_from_env()
+    client = app.test_client()
+
+    with closing(sqlite3.connect(database)) as connection:
+        connection.execute("INSERT INTO rooms(name) VALUES ('A')")
+        connection.execute("INSERT INTO rooms(name) VALUES ('B')")
+        connection.commit()
+
+    booked = client.post(
+        "/book",
+        data={
+            "room": "A",
+            "arrival": "2027-08-10",
+            "departure": "2027-08-15",
+            "client_identifier": "C1",
+        },
+    )
+    assert "Booking Confirmed" in booked.get_data(
+        as_text=True
+    ), "Precondition failed: booking for client C1 was not confirmed"
+
+    # Snapshot state after booking, before any register read requests.
+    with closing(sqlite3.connect(database)) as connection:
+        state_after_booking = tuple(connection.iterdump())
+
+    # WHEN: The user selects client C1 in the register.
+    response_c1 = client.get("/reservations?client=C1")
+
+    # THEN: The page returns 200 and shows C1's reservation.
+    assert response_c1.status_code == 200
+    body_c1 = response_c1.get_data(as_text=True)
+    assert "2027-08-10" in body_c1
+    assert "2027-08-15" in body_c1
+    assert "C1" in body_c1
+
+    # THEN: Stored data is unchanged by the filtered register request.
+    with closing(sqlite3.connect(database)) as connection:
+        after_c1_request = tuple(connection.iterdump())
+    assert after_c1_request == state_after_booking
+
+    # WHEN: The user selects client UNKNOWN in the register (no reservation for UNKNOWN).  # noqa: E501
+    response_unknown = client.get("/reservations?client=UNKNOWN")
+
+    # THEN: The page returns 200 and shows a clear empty state.
+    assert response_unknown.status_code == 200
+    body_unknown = response_unknown.get_data(as_text=True)
+    assert (
+        "No reservations" in body_unknown
+    ), "Expected empty-state text for UNKNOWN client"
+
+    # THEN: C1's reservation data does not appear.
+    assert "2027-08-10" not in body_unknown
+    assert "2027-08-15" not in body_unknown
+
+    # THEN: Stored data is unchanged by the UNKNOWN filter request.
+    with closing(sqlite3.connect(database)) as connection:
+        after_unknown_request = tuple(connection.iterdump())
+    assert after_unknown_request == state_after_booking
+
+    # WHEN: The user returns to the unfiltered register (no filter).
+    response_all = client.get("/reservations")
+
+    # THEN: C1's reservation appears in the unfiltered register.
+    assert response_all.status_code == 200
+    body_all = response_all.get_data(as_text=True)
+    assert "2027-08-10" in body_all
+    assert "2027-08-15" in body_all
+    assert "C1" in body_all
+
+    # THEN: Stored data is unchanged by the unfiltered register request.
+    with closing(sqlite3.connect(database)) as connection:
+        after_all_request = tuple(connection.iterdump())
+    assert after_all_request == state_after_booking
