@@ -126,6 +126,10 @@ class CommandService:
             return {"success": False, "error": "Client identifier is required."}
 
         # Parse and validate dates
+        if arrival is None:
+            return {"success": False, "error": "Arrival date is required."}
+        if departure is None:
+            return {"success": False, "error": "Departure date is required."}
         if isinstance(arrival, str):
             try:
                 arrival = date.fromisoformat(arrival)
@@ -137,6 +141,10 @@ class CommandService:
             except ValueError:
                 return {"success": False, "error": "Invalid departure date format."}
 
+        if not isinstance(arrival, date):
+            return {"success": False, "error": "Invalid arrival date format."}
+        if not isinstance(departure, date):
+            return {"success": False, "error": "Invalid departure date format."}
         if arrival >= departure:
             return {"success": False, "error": "Arrival must be before departure."}
 
