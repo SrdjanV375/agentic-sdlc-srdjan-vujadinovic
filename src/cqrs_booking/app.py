@@ -3,6 +3,7 @@
 import logging
 import os
 import sqlite3
+from contextlib import closing
 
 from flask import Flask, render_template, request
 
@@ -32,7 +33,9 @@ CREATE TABLE IF NOT EXISTS reservations (
 """
 
 
-def create_app(query_service: QueryService) -> Flask:
+def create_app(
+    query_service: QueryService | None, database_path: str | None = None
+) -> Flask:
     """Create and return the Flask application.
 
     *query_service* is injected so tests can supply a mock registry
@@ -80,7 +83,12 @@ def create_app(query_service: QueryService) -> Flask:
 
         if arrival is not None or departure is not None:
             try:
-                rooms = query_service.find_available_rooms(arrival, departure)
+                if query_service is not None:
+                    rooms = query_service.find_available_rooms(arrival, departure)
+                else:
+                    with closing(sqlite3.connect(database_path)) as connection:
+                        service = QueryService(ReadRegistry(connection))
+                        rooms = service.find_available_rooms(arrival, departure)
             except ValidationError as exc:
                 error = exc.message
             except Exception:
@@ -165,9 +173,7 @@ def create_app_from_env() -> Flask:
     # parameters are not written to the log.  Werkzeug WARNING/ERROR entries
     # (e.g. connection errors) still propagate.
     logging.getLogger("werkzeug").setLevel(logging.WARNING)
-    conn = sqlite3.connect(db_path, check_same_thread=False)
-    conn.executescript(_SCHEMA)
-    conn.commit()
-    registry = ReadRegistry(conn)
-    service = QueryService(registry)
-    return create_app(query_service=service)
+    with closing(sqlite3.connect(db_path)) as connection:
+        connection.executescript(_SCHEMA)
+        connection.commit()
+    return create_app(query_service=None, database_path=db_path)
