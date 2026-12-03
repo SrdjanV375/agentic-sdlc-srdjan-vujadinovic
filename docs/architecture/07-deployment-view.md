@@ -2,7 +2,7 @@
 
 ## Planned Deployment Architecture
 
-The application runs locally in Docker for development and testing. The heading below retains its original anchor for story traceability.
+The application runs locally in Docker for development and testing. This section retains its original heading anchor for story traceability.
 
 ![Deployment View](diagrams/deployment.svg)
 

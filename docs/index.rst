@@ -10,6 +10,7 @@ Room availability and reservations for one hotel.
    README
    running
    testing
+   evidence
    documentation
 
 .. toctree::

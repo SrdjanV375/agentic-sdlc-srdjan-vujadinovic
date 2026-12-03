@@ -15,7 +15,8 @@ PlantUML source: [c4-container.puml](diagrams/c4-container.puml)
 
 ## Components
 
-The Flask application contains five key components.
+The core search/booking design contains five key components; the local
+OverviewQueries extension is described below.
 
 ![C4 Component View](diagrams/c4-component-booking.svg)
 
@@ -31,11 +32,11 @@ PlantUML source: [c4-component-booking.puml](diagrams/c4-component-booking.puml)
 
 ## Component Dependencies
 
-- **Web Interface** â†’ **Command Service** â€” Submits bookings
-- **Command Service** â†’ **WriteRegistry** â€” Checks overlaps and writes reservations
-- **WriteRegistry** â†’ **ReadRegistry** â€” Notifies synchronously within the booking transaction
-- **Web Interface** â†’ **Query Service** â€” Requests available rooms
-- **Query Service** â†’ **ReadRegistry** â€” Reads availability
+- **Web Interface** → **Command Service** — Submits bookings
+- **Command Service** → **WriteRegistry** — Checks overlaps and writes reservations
+- **WriteRegistry** → **ReadRegistry** — Notifies synchronously within the booking transaction
+- **Web Interface** → **Query Service** — Requests available rooms
+- **Query Service** → **ReadRegistry** — Reads availability
 
 The command and query paths are strictly separated per CQRS. ReadRegistry updates occur in the same transaction as reservation writes to maintain consistency.
 

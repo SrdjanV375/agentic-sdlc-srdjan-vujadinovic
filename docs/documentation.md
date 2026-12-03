@@ -1,7 +1,7 @@
 # Building and publishing documentation
 
 The Sphinx configuration, Makefile, navigation and Pages workflow are adapted from
-the [Module 6 starter](https://github.com/LabSoft-AI/Agentic-SDLC-Software-Factory-2026-11-16/tree/chore/track-bagi002-module-1/modules/module-6-project/starter).
+the [Module 6 starter](https://github.com/LabSoft-AI/Agentic-SDLC-Software-Factory-2026-11-16/tree/main/modules/module-6-project/starter).
 Markdown uses MyST and the site uses the Wagtail theme. Existing SVG diagrams are
 included; PlantUML sources remain next to them for maintenance.
 
@@ -20,7 +20,7 @@ Open <http://localhost:8000>. Warnings fail the build. Generated HTML is not com
 On Windows PowerShell use `python` and `.venv-docs/Scripts/python.exe` instead.
 
 The website overview includes the root README, so it has a single maintained source.
-Navigation includes all 12 architecture chapters and all four story bundles.
+Navigation includes all 12 architecture chapters and all five story bundles, orchestrator usage and verification evidence.
 
 ## GitHub Pages
 

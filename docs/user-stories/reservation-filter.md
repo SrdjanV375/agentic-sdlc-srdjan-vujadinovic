@@ -5,7 +5,7 @@ I WANT to filter the reservation register by an existing room
 SO THAT I can inspect that room's stays.
 
 - Priority: Supporting, project-owner requested extension.
-- Requirements: Approved by project owner for implementation; not instructor-reviewed.
+- Scope: Local reservation filtering extension.
 - Implementation: Verified.
 - Dependencies: OVERVIEW-STORY-001 and the existing local Docker deployment.
 - Architecture: [interfaces](../architecture/03-context-and-scope.md) and
@@ -78,7 +78,8 @@ commit SHAs and CI URLs.
 **Post-implementation verification at commit `83f6e777cb04be95f56369173c4a2ddfb2fc13fd`:**
 
 - Full host suite: **51 passed, 0 skipped, 0 failed**
-  (42 non-Docker + 9 Docker-runtime tests).
+  (42 tests outside the two infrastructure modules, plus 9 tests in those
+  modules; the complete suite includes 7 Docker-dependent tests).
 - Container suite (kata-tests): **44 passed, 7 skipped, 0 failed**.
   The 7 skips are pre-existing Docker-host-dependent infra tests.
 - [CI](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/actions/runs/46992873211):

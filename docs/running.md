@@ -21,7 +21,9 @@ started; the web server may need a few more seconds to accept requests.
 The main navigation links availability, booking, rooms and reservations. `/rooms`
 shows actual configured room names. `/reservations` shows saved reservation IDs,
 client identifiers and stay dates, including the reservation just submitted.
-These are read-only views; they do not cancel bookings or change availability.
+Use the room selector to filter the register (`/reservations?room=A`) or choose
+All rooms. A room without reservations shows an empty state. These are read-only
+views; they do not cancel bookings or change availability.
 The initial dataset remains A and B. The register has no authentication and is
 intended for the local demonstration with synthetic client identifiers.
 
@@ -55,6 +57,8 @@ On a fresh volume, use the browser and the same date range throughout:
 | Search 2027-06-20 to 2027-06-25 | Rooms A and B |
 | Book A, those dates, client DEMO-001 | Confirmation containing the submitted details |
 | Repeat the search | Only B |
+| Open Reservations and select A | A's reservation is visible |
+| Select B, then All rooms | Empty filtered state, then A's reservation again |
 | Book A again for overlapping dates | Room-not-available error, no second reservation |
 | Book A for 2027-06-25 to 2027-06-28 | Success: adjacent stays do not overlap |
 | Submit arrival after departure | Validation error |

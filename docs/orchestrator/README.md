@@ -1,63 +1,65 @@
 # Story Orchestrator
 
-The story orchestrator coordinates sequential TDD and Git child agents for
-issue #13 on `feature/final-project`. It delegates one scenario cycle at a
-time, independently verifies results, and waits for CI on each commit before
-proceeding to the next scenario.
+The persistent Kiro profile in `.kiro/agents/story-orchestrator.json` loads
+`story-orchestrator-prompt.md`. It coordinates TDD/BDD and Git child CLI sessions;
+it does not implement application code or tests. The existing conversation is
+not required. The profile has read, shell and write tools: it is **not a
+read-only permission sandbox**. Dry-run is a read-only operating mode.
 
-## Configuration
+## Prerequisites
 
-The orchestrator is defined in `.kiro/agents/story-orchestrator.json` with its
-prompt at `.kiro/agents/story-orchestrator-prompt.md`. Both files are committed
-to the repository.
+The recorded run used Kiro CLI 3.8.0 on Ubuntu, a signed-in Kiro account, Docker,
+Python 3.12, repository test/pre-commit environments and authenticated GitHub CLI
+with permission to push. See [tests](../testing.md) and
+[documentation builds](../documentation.md) for environment setup. No Kiro account
+is required merely to run the Flask application.
 
-## Usage
+Clone the project branch and invoke from its repository root. Kiro may migrate
+agent configuration on first load; inspect such changes separately from agent
+work. A generated `.bak` is not a source file to commit automatically.
 
-### Dry-run
-
-Print the implementation queue, completed stories, next story and its scenarios
-without changing any file or invoking children:
+## Dry-run
 
 ```bash
 kiro-cli chat --no-interactive --trust-all-tools --agent story-orchestrator \
   "dry-run: show completed stories and the ordered unfinished queue"
 ```
 
-Expected output for a completed run: all stories Verified, empty queue.
+The completed inventory yields an empty queue. No implementation child should
+be invoked. `--trust-all-tools` grants unattended tool execution; use an
+interactive launch without that flag if you want to approve tool operations.
 
-### Run
-
-Launch the full orchestration loop from the current state:
+## Run
 
 ```bash
-kiro-cli chat --no-interactive --trust-all-tools --agent story-orchestrator \
-  "Continue the approved orchestration workflow for issue #13 on feature/final-project."
+kiro-cli chat --agent story-orchestrator
 ```
 
-The orchestrator will:
+The current profile is project-specific: issue #13 and branch
+`feature/final-project`. Its instructions still describe the initial setup and
+filter-story demonstration. Before applying it to another issue/branch or a
+new story, review and adapt those instructions explicitly. This documentation
+does not claim a fully generic branch-independent orchestration framework.
 
-1. Run preflight checks on the branch and working tree.
-2. Delegate setup commit/push to `git-agent`.
-3. Verify CI on the setup commit.
-4. For each unimplemented scenario in dependency order, delegate one TDD cycle
-   to `tdd-bdd-agent`, independently verify results, then delegate commit/push
-   to `git-agent` and verify CI.
-5. After all scenarios pass, update story status and documentation, then
-   delegate a final docs commit/push to `git-agent`.
-6. Run a dry-run CLI session to confirm the queue is empty.
+For an existing unfinished, accepted story, supply its ID, issue, branch and an
+external evidence directory. Review the queue first. Completed stories must not
+be reimplemented; an empty queue should stop without a setup commit. The recorded
+empty-queue checks are described in [verification evidence](../evidence.md).
 
-The orchestrator stops on any unexpected failure without discarding files.
+The demonstrated workflow delegates one test/cycle to `tdd-bdd-agent`, inspects
+results, delegates checked GREEN commits to `git-agent` and verifies exact-SHA CI
+before continuing. It marks the story complete only after verification. A failed
+verification stops the loop and must not be hidden by skipping the story.
 
-## Constraints
+## Evidence and scope
 
-- Never creates branches, issues, PRs, review requests or merges.
-- Never writes application code or application tests itself.
-- Requires branch `feature/final-project`.
-- Treats `cd`, `gh` and `story-orchestrator.json.bak` as untouched exceptions.
-- Keeps raw child-agent logs outside the repository (in the evidence directory
-  supplied at launch).
+- [Actual reservation-filter implementation run](run-log.md): real child
+  invocations, initial test results, commits and CI links.
+- [Additional verification](../evidence.md#isolated-stop-check): a controlled
+  verification-boundary stop simulation; not a product TDD RED cycle.
+- Raw transcripts stay outside Git; the committed run log is a readable summary.
+- Existing local `.bak`, `cd` and `gh` artifacts were not committed or required
+  for fresh-clone usage.
 
-## Run log
-
-[Run log for RESERVATION-FILTER-STORY-001](run-log.md) — actual RED/GREEN
-outcomes, commit SHAs, CI URLs, test counts and final state.
+The agent does not create PRs or request instructor review in this workflow.
+Final delivery is a separate Git operation after reviewing the complete project.

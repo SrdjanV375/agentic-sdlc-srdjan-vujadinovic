@@ -20,8 +20,8 @@ This run does not claim the first dry-run was filesystem-clean.
 | 7 | RESERVATION-FILTER-STORY-001 | Not implemented |
 
 All stories at priority 1–6 were Verified at the recorded baseline commit
-`e318abc3b5bac0ac1914c4e62d71755a34031e19`. This run does not re-implement
-or re-verify those stories.
+`e318abc3b5bac0ac1914c4e62d71755a34031e19`. This run does not reimplement those stories; the later full-suite regression
+checks include their existing tests.
 
 ## Selected story
 
@@ -91,9 +91,9 @@ runs the original unfiltered query. When a room is supplied, appends
 
 **Independent verification:**
 - Host venv: `1 passed`
-- Non-Docker host suite: `40 passed`
+- Host suite excluding the two infrastructure modules: `40 passed`
 - Container suite: `42 passed, 7 skipped`
-- Docker-runtime host tests: not re-run at this point (re-run after all scenarios)
+- Infrastructure-module tests: not re-run at this point (re-run after all scenarios)
 
 | Field | Value |
 |-------|-------|
@@ -154,7 +154,7 @@ provided the unfiltered link). All tests stayed green.
 
 **Independent verification:**
 - Host venv S2 test: `1 passed`
-- Non-Docker host suite: `41 passed`
+- Host suite excluding the two infrastructure modules: `41 passed`
 - Container suite: `43 passed, 7 skipped`
 
 | Field | Value |
@@ -201,7 +201,7 @@ docker run --rm -v "$(pwd):/app" -w /app kata-tests pytest \
 
 **Independent verification:**
 - Host venv S3 test: `1 passed`
-- Non-Docker host suite: `42 passed`
+- Host suite excluding the two infrastructure modules: `42 passed`
 - Container suite: `44 passed, 7 skipped`
 
 | Field | Value |
@@ -217,8 +217,8 @@ After all three scenarios and their CI checks:
 
 | Suite | Passed | Skipped | Failed |
 |-------|--------|---------|--------|
-| Host (non-Docker, 42 tests) | 42 | 0 | 0 |
-| Docker-runtime host tests (9 tests) | 9 | 0 | 0 |
+| Host excluding the two infrastructure modules (42 tests) | 42 | 0 | 0 |
+| Two infrastructure modules: runtime and logging checks (9 tests) | 9 | 0 | 0 |
 | **Host total** | **51** | **0** | **0** |
 | Container (kata-tests image) | 44 | 7 | 0 |
 
@@ -247,12 +247,17 @@ can be done separately without changing application state.
 pytest tests/ --ignore=tests/test_availability_infra.py \
               --ignore=tests/test_booking_infra.py -v
 
-# Docker-runtime host tests (requires running application container):
+# Infrastructure modules: tests create their own containers; Docker must be available:
 pytest tests/test_availability_infra.py tests/test_booking_infra.py -v
 
 # Container suite (requires kata-tests image):
 docker run --rm -v "$(pwd):/app" -w /app kata-tests pytest tests/ -v
 ```
+
+The 42-test selection includes tests/test_startup.py, which itself requires Docker.
+The two infrastructure modules contain six Docker-dependent tests and three
+application-level logging tests. Across both selections, seven tests require Docker.
+These labels clarify the original grouping without changing the recorded totals.
 
 Raw child-agent logs are in the evidence directory and are not committed to the
 repository.

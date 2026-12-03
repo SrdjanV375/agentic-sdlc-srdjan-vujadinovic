@@ -49,7 +49,7 @@ PYTHONPATH=src .venv-tests/bin/python -m pytest tests -v -ra --tb=short
 | Availability HTML and complete workflow | `tests/test_availability_fe.py`, `tests/test_availability_e2e.py` |
 | Booking BE, FE and original-story workflows | `tests/test_booking.py` |
 | Docker, persistence and safe logging | `tests/test_availability_infra.py`, `tests/test_booking_infra.py` |
-| Read-only room/reservation views and safe query failure | `tests/test_overview.py` |
+| Read-only room/reservation views, filtering and safe query failure | `tests/test_overview.py` |
 | Initial rooms and repeatable setup | `tests/test_demo_setup.py` |
 | Startup command and seeded HTTP application | `tests/test_startup.py` |
 | Package import | `tests/test_smoke.py` |
@@ -82,3 +82,9 @@ gh run list --branch feature/final-project --commit "$(git rev-parse HEAD)"
 The application CI workflow currently runs the container suite. Host runtime checks
 must be recorded separately. Test totals can change; report current output with
 the commit, command and skip reasons instead of relying on an old count.
+
+## Recorded results
+
+See [verification evidence](evidence.md) for commit-specific results, Docker skip
+explanations and the distinction between scenario counts and test counts.
+A command timeout is an incomplete run, not a passing or failing test result.

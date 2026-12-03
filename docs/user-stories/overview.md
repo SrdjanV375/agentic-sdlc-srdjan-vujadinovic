@@ -5,7 +5,7 @@ I WANT to see the room inventory and saved reservations
 SO THAT I can see which rooms exist and who booked each stay.
 
 - Priority: Supporting; requested Module 6 extension, not an original kata requirement.
-- Requirements status: Requested by the project owner; not instructor-reviewed.
+- Scope: Local room and reservation inspection extension.
 - Implementation status: Implemented; verify the current commit with the full host suite.
 - Dependencies: AVAILABILITY-STORY-001, BOOKING-STORY-001, INFRA-STORY-001.
 - Architecture: [interfaces](../architecture/03-context-and-scope.md),

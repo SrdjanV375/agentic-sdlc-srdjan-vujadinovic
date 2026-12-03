@@ -1,7 +1,8 @@
 # Booking — Agent-Generated Story Bundle
 
 This bundle is the agent-generated exercise from Module 3, Part 2.
-Status: Approved for documentation. Implementation: Verified at commit 9eb8bf2 (per the recorded container and host verification report).
+Implementation: Verified. See [verification evidence](../evidence.md) for
+the recorded test baseline and execution scope.
 
 ## Infrastructure Dependencies
 
@@ -12,10 +13,10 @@ Booking functionality depends on shared infrastructure defined in:
 
 All shared requirements are counted once in the inventory; no duplicate scenarios are created.
 
-## Historical Approval
+## Bundle origin
 
-This agent bundle was approved in the Module 3, Part 2 exercise.
-The infrastructure supporting stories (INFRA-STORY-001, INFRA-STORY-002, INFRA-STORY-003) are proposed for documentation reorganization; they reference existing scenarios without creating new requirements.
+This bundle preserves the original Module 3 scenario identifiers. Review history
+is maintained in GitHub pull requests; implementation evidence is recorded separately.
 
 ## BOOKING-STORY-001 — Reserve a room
 
@@ -133,7 +134,7 @@ AS A Hotel User
 I WANT a booking form with validation feedback and clear outcomes
 SO THAT I can submit a valid reservation or correct my input.
 
-Architecture: [Chapter 3 — Proposed Routes](../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes),
+Architecture: [Chapter 3 — HTTP Routes](../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes),
 [Chapter 8 — Input Validation](../architecture/08-cross-cutting-concepts.md#input-validation),
 [Chapter 8 — Error Handling](../architecture/08-cross-cutting-concepts.md#error-handling).
 

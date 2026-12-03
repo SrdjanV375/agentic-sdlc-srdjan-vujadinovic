@@ -4,7 +4,7 @@ This bundle documents supporting parent stories for operational requirements.
 These are mandatory for complete system delivery but represent enabling operational
 value rather than direct business functionality.
 
-Status: Proposed — pending review.
+Implementation: Verified. See [verification evidence](../evidence.md).
 
 ## INFRA-STORY-001 — Local Docker deployment
 
@@ -98,18 +98,18 @@ Existing container/HTTP tests provide runtime integration evidence for deploymen
 | BOOKING-INFRA-001.3-S1 | tests/test_booking_infra.py | test_booking_infra_001_3_s1_successful_booking_logs_safely_no_details |
 | BOOKING-INFRA-001.3-S2 | tests/test_booking_infra.py | test_booking_infra_001_3_s2_failed_booking_logs_safely_no_details |
 
-## Historical Approval
+## Shared requirement origins
 
-The availability bundle (manual exercise) and booking bundle (agent-generated exercise) were approved for documentation in the respective Module 3 exercises.
-
-The three supporting parent stories (INFRA-STORY-001, INFRA-STORY-002, INFRA-STORY-003) are newly proposed documentation organization. They reference existing scenarios from the manual and agent bundles without creating new requirements or claiming separate historical development.
+These supporting parents organize operational requirements already present in
+the Availability and Booking bundles. They reuse existing scenarios rather than
+claiming separate historical development cycles.
 
 
 ## Local setup extensions
 
 The supporting-story reorganization reused existing scenarios. The following
 Module 6 extensions add the initial-data and single-command startup behavior.
-They do not change the historical approval status of the original bundles.
+Their scenario IDs and implementation commits are recorded below.
 
 ### INFRA-STORY-001-S1 — Prepare initial rooms
 

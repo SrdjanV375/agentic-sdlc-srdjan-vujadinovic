@@ -1,7 +1,8 @@
 # Availability — Manual Story Bundle
 
 This bundle is the manual exercise from Module 3, Part 1.
-Status: Approved for documentation. Implementation: Verified at commit 9eb8bf2.
+Implementation: Verified. See [verification evidence](../evidence.md) for
+the recorded test baseline and execution scope.
 
 ## Infrastructure Dependencies
 
@@ -12,10 +13,10 @@ Availability functionality depends on shared infrastructure defined in:
 
 All shared requirements are counted once in the inventory; no duplicate scenarios are created.
 
-## Historical Approval
+## Bundle origin
 
-This manual bundle was approved in the Module 3, Part 1 exercise.
-The infrastructure supporting stories (INFRA-STORY-001, INFRA-STORY-002, INFRA-STORY-003) are proposed for documentation reorganization; they reference existing scenarios without creating new requirements.
+This bundle preserves the original Module 3 scenario identifiers. Review history
+is maintained in GitHub pull requests; implementation evidence is recorded separately.
 
 ## AVAILABILITY-STORY-001 — Search available rooms
 
@@ -81,7 +82,7 @@ AS A Hotel User
 I WANT a date search form with clear results and validation feedback
 SO THAT I can find a suitable room or correct my input.
 
-Architecture: [Chapter 3 — Proposed Routes](../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes),
+Architecture: [Chapter 3 — HTTP Routes](../architecture/03-context-and-scope.md#browser-to-application-communication-proposed-routes),
 [Chapter 10 — Quality Scenarios](../architecture/10-quality-requirements.md#quality-scenarios).
 
 ### SCENARIO 1: Submit a valid search

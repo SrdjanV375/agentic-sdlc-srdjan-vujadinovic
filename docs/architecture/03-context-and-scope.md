@@ -27,6 +27,9 @@ No external service integrations are planned.
 - **Receives feedback** on available rooms and booking outcomes
 
 ### Browser-to-Application Communication (proposed routes)
+
+The originally proposed routes below are now implemented. The heading is retained
+so existing traceability links remain valid.
 - **HTTP GET** `/availability` — Renders HTML form and displays available rooms for given dates
 - **HTTP GET** `/booking` — Renders the booking form
 - **HTTP GET** `/rooms` — Read-only room inventory

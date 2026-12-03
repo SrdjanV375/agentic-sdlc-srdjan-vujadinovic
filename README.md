@@ -10,11 +10,46 @@ change immediately after a successful booking.
 
 - Search availability for an arrival/departure interval.
 - Browse actual rooms and inspect saved reservations, client identifiers and stay dates.
+- Filter the reservation register by room, or return to All rooms.
 - Book an existing room with a non-empty client identifier.
 - Reject overlapping reservations, invalid dates and unknown rooms.
 - Allow a new stay to start on the previous stay's departure date.
 - Commit the reservation and availability projection together, or roll both back.
 - Keep data on a Docker volume and log operation outcomes without booking details.
+
+## AI-assisted development
+
+This project was developed with AI-agent assistance and developer review as part
+of the Agentic SDLC course. The repository contains reusable Kiro agent profiles;
+the table describes their responsibilities, not a claim that every change was
+made autonomously or that every historical test was written first.
+
+| Agent configuration | Responsibility |
+|---|---|
+| [git-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/git-agent.json) | Git workflow, focused commits and delivery checks |
+| [architecture-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/architecture-agent.json) | arc42 architecture and diagram maintenance |
+| [requirements-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/requirements-agent.json) | Story decomposition, priorities and local Docker requirements |
+| [cicd-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/cicd-agent.json) | Docker-based CI configuration |
+| [tdd-bdd-agent](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/tdd-bdd-agent.json) | Scenario tests and RED → GREEN → REFACTOR work |
+| [story-orchestrator](https://github.com/SrdjanV375/agentic-sdlc-srdjan-vujadinovic/blob/feature/final-project/.kiro/agents/story-orchestrator.json) | Sequential TDD/Git delegation and independent result checks |
+
+The recorded reservation-filter run shows `story-orchestrator` invoking the
+TDD/BDD agent for individual scenarios and the Git agent for checked commits,
+with independent CI verification between cycles. See
+[orchestrator usage](docs/orchestrator/README.md),
+[the run log](docs/orchestrator/run-log.md) and
+[verification evidence](docs/evidence.md).
+
+Kiro CLI and account access are needed to use agents, but **not to run the
+application**. From the repository root, with Kiro CLI installed and signed in:
+
+```bash
+kiro-cli chat --agent git-agent
+kiro-cli chat --agent story-orchestrator "dry-run: show the implementation queue"
+```
+
+Profiles load from `.kiro/agents/`; the original chat session is not required.
+GitHub write access is needed for delivery, not for reading the project.
 
 ## Quick start
 
@@ -85,6 +120,8 @@ and resume with `docker start cqrs-booking-manual`. The volume preserves data.
 docs/
   architecture/         All 12 arc42 chapters and diagrams
   user-stories/         Story inventory and scenario bundles
+  orchestrator/         Agent usage and recorded delegation evidence
+  evidence.md           Verification baselines and their limits
   conf.py               Sphinx configuration
   index.rst             Documentation navigation
   running.md            Startup, demonstration and persistence
@@ -124,6 +161,7 @@ within the same SQLite transaction. No event broker or separate microservices ar
 - [Booking scenarios](docs/user-stories/booking.md)
 - [Supporting infrastructure scenarios](docs/user-stories/infrastructure.md)
 - [Room and reservation overview](docs/user-stories/overview.md)
+- [Reservation filtering](docs/user-stories/reservation-filter.md)
 
 The client identifier associates a booking with a caller-supplied value; it is not
 an authenticated identity. Reservation IDs are internal database keys. The local

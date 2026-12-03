@@ -21,7 +21,10 @@ Quality Requirements
 
 ## Quality Scenarios
 
-Verification targets—not tests already implemented or passed:
+These quality targets describe expected behavior. Test mappings and recorded
+results are in the [verification evidence](../evidence.md); a target is not by
+itself proof of coverage. In particular, serialized transactions are inspected,
+but no separate concurrent-load benchmark is claimed.
 
 | Trigger | Expected Response | Pass Condition |
 |---------|-------------------|----------------|
