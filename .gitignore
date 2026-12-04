@@ -2,3 +2,8 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+.venv-docs/
+.venv-tests/
+docs/_build/
+*.db

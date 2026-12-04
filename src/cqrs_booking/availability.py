@@ -39,10 +39,19 @@ def _parse_date(value, field: str) -> date:
 
 
 class ReadRegistry:
-    """Read the availability projection without modifying it."""
+    """Maintain the read projection; availability queries never modify it."""
 
     def __init__(self, connection: sqlite3.Connection):
         self.connection = connection
+
+    def record_reservation(
+        self, room_name: str, arrival: date, departure: date
+    ) -> None:
+        """Apply a write-registry notification within its existing transaction."""
+        self.connection.execute(
+            "INSERT INTO availability (room_name, arrival, departure) VALUES (?, ?, ?)",
+            (room_name, arrival.isoformat(), departure.isoformat()),
+        )
 
     def find_available_rooms(self, arrival: date, departure: date) -> list[str]:
         rows = self.connection.execute(

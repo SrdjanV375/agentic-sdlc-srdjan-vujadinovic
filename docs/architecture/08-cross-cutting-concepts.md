@@ -3,7 +3,7 @@
 ## Input Validation
 
 - **Availability searches** — Valid arrival and departure dates, with arrival before departure
-- **Bookings** — Same date validation, plus non-empty client identifier and existing room (both proposed project rules)
+- **Bookings** — Same date validation, plus non-empty client identifier and existing room (implemented project validation rules)
 
 Validation happens before executing the query or booking command.
 
@@ -18,7 +18,10 @@ Validation happens before executing the query or booking command.
 ## Error Handling
 
 - **Booking conflicts** — Display "Room not available for the selected dates"
-- **Technical failures** — Display generic "Unable to complete the request; please try again" without internal details
+- **Availability failures** — Display "Unable to complete the request; please try again."
+- **Booking failures** — Display "Booking failed. Please try again."; an unavailable request database returns HTTP 503
+- **Overview failures** — Display "Unable to load the overview. Please try again." with HTTP 503
+- Technical failure feedback and application logs exclude exception details
 
 ## Logging
 
@@ -28,8 +31,12 @@ Validation happens before executing the query or booking command.
 
 ## Configuration
 
-- **SQLite database path** — Configurable via environment variable or config file
+- **SQLite database path** — Configured via `DATABASE_PATH`; no configuration-file reader is implemented
 - Configuration is loaded at application startup
+
+The availability database path is captured at startup; each search opens and
+closes its own connection. Booking and overview handlers read `DATABASE_PATH`
+when handling a request. Keep the environment stable while the application runs.
 
 ## Authentication
 

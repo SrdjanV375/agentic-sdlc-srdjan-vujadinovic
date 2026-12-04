@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Reservations · CQRS Booking{% endblock %}
+{% block content %}
+<section class="intro heading-row"><div><p class="eyebrow">THE STAY REGISTER</p><h1>Reservations</h1><p>Who is staying, in which room, and when.</p></div><a class="button" href="/booking">New booking +</a></section>
+<section class="card register">
+  <div class="register-heading">
+    <h2>{% if selected_room %}Room {{ selected_room }} reservations{% else %}All reservations{% endif %}</h2>
+    <span class="count">{{ reservations|length }} total</span>
+  </div>
+  <form class="room-filter" method="get" action="/reservations">
+    <div class="filter-field">
+    <label for="room-select">Filter by room:</label>
+    <select id="room-select" name="room" onchange="this.form.submit()">
+      <option value="" {% if not selected_room %}selected{% endif %}>All rooms</option>
+      {% for room in rooms %}
+      <option value="{{ room }}" {% if room == selected_room %}selected{% endif %}>{{ room }}</option>
+      {% endfor %}
+    </select>
+    </div>
+    <div class="filter-field filter-client">
+    <label for="client-input">Filter by client:</label>
+    <input id="client-input" type="text" name="client" value="{{ selected_client or '' }}" placeholder="e.g. DEMO001" aria-describedby="client-hint">
+    </div>
+    <button type="submit">Search</button>
+    {% if not selected_room %}<a href="/reservations" aria-current="page">All rooms</a>{% else %}<a href="/reservations">All rooms</a>{% endif %}
+    <a href="/reservations">Clear filters</a>
+    <p id="client-hint" class="filter-hint">Enter the exact client identifier, including uppercase and lowercase letters.</p>
+  </form>
+{% if reservations %}<div class="table-scroll"><table>
+  <caption class="sr-only">Reservations ordered by arrival date and reference</caption>
+  <thead><tr><th scope="col">Reference</th><th scope="col">Room</th><th scope="col">Client identifier</th><th scope="col">Arrival</th><th scope="col">Departure</th></tr></thead>
+  <tbody>{% for reservation in reservations %}
+    <tr><td>#{{ reservation.id }}</td><td>{{ reservation.room_name }}</td><td>{{ reservation.client_id }}</td><td>{{ reservation.arrival }}</td><td>{{ reservation.departure }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>{% else %}<div class="empty"><span class="outcome-mark" aria-hidden="true">＋</span>{% if selected_client %}<h2>No reservations match these filters.</h2><p>Check the client identifier or clear the filters to see all stays.</p>{% elif selected_room %}<h2>No reservations for room {{ selected_room }}.</h2><p>Choose another room or return to All rooms to see other stays.</p>{% else %}<h2>No reservations yet.</h2><p>Your first booking will appear here.</p>{% endif %}<a href="/booking">Make a booking →</a></div>{% endif %}
+<p class="register-note">Local overview · Client identifiers are supplied by the person booking; they are not verified identities.</p>
+</section>
+{% endblock %}

@@ -22,7 +22,7 @@ The system follows a CQRS pattern with separate command/write and query/read pat
 - **Maintainability** — Clear CQRS boundaries between command and query responsibilities
 - **Local development** — Docker container runs the Flask app for local use; the CI test command runs pytest and exits
 
-## Component Responsibilities (proposed)
+## Component Responsibilities
 
 | Component | Responsibility |
 |-----------|----------------|

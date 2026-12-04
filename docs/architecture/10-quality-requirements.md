@@ -21,7 +21,10 @@ Quality Requirements
 
 ## Quality Scenarios
 
-Verification targets—not tests already implemented or passed:
+These quality targets describe expected behavior. Test mappings and recorded
+results are in the [verification evidence](../evidence.md); a target is not by
+itself proof of coverage. In particular, serialized transactions are inspected,
+but no separate concurrent-load benchmark is claimed.
 
 | Trigger | Expected Response | Pass Condition |
 |---------|-------------------|----------------|
@@ -30,7 +33,7 @@ Verification targets—not tests already implemented or passed:
 | Booking request conflicts with existing reservation | Booking is rejected with "Room not available" message | No new reservation is created; availability unchanged |
 | Application-container replacement using the same persistent volume | Previously committed reservations and availability remain unchanged | After replacing the application container and reusing the same volume, previously committed reservations and availability remain unchanged |
 | User searches availability with valid dates | HTML page lists exactly the available rooms from prepared test data, or a clear empty result | All and only available rooms are displayed |
-| Booking request has invalid dates (departure before arrival) | Validation error shown; no booking attempt | Error message displayed for each invalid field |
+| Booking request has invalid dates (departure before arrival) | Validation error shown; no booking attempt | Form-level feedback explains that arrival must be before departure |
 | Booking request references non-existent room | Validation error shown; no booking attempt | Error message indicates room not found |
 | Read-projection update fails after reservation insertion | Transaction rolls back; neither reservation nor projection change is committed | No reservation created; availability unchanged |
 | Command/query business logic is invoked programmatically | Tests run without starting Flask or making HTTP requests | All domain functions pass unit tests; mocks optional |

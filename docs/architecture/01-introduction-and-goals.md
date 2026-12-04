@@ -16,6 +16,10 @@ The CQRS Booking system supports hotel room availability searches and reservatio
 - FR4: Maintain authoritative reservation storage (WriteRegistry) and an availability read projection (ReadRegistry)
 - FR5: Provide separate command and query interfaces (CQRS pattern)
 
+The local UI additionally supports room inventory, a reservation register and
+room filtering and exact client-identifier lookup. These supporting extensions reuse the same database and do not
+alter the core booking transaction.
+
 **Quality Goals:**
 
 - Q1: Correctness (highest priority) — Prevent overlapping reservations and show accurate availability after a successful booking
